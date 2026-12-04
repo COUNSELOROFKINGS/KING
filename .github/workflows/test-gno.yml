@@ -1,0 +1,42 @@
+name: Test Shaft Race in Gno
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "raceengine/**"
+      - "raceresults/**"
+      - ".github/workflows/test-gno.yml"
+permissions:
+  contents: read
+jobs:
+  race-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Gno toolchain
+        uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          path: gno-src
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: gno-src/go.mod
+          cache: false
+      - name: Build Gno and run both project test suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GNOROOT="$GITHUB_WORKSPACE/gno-src"
+          cd "$GNOROOT"
+          git rev-parse HEAD
+          go build -o "$RUNNER_TEMP/gno" ./gnovm/cmd/gno
+          engine="$GNOROOT/examples/gno.land/p/shaft_race/raceengine"
+          results="$GNOROOT/examples/gno.land/r/shaft_race/raceresults"
+          mkdir -p "$engine" "$results"
+          cp "$GITHUB_WORKSPACE/raceengine/"* "$engine/"
+          cp "$GITHUB_WORKSPACE/raceresults/"* "$results/"
+          for package in "$engine" "$results"; do
+            cd "$package"
+            "$RUNNER_TEMP/gno" test .
+          done
