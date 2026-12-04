@@ -1,11 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaft Race</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101b1b;color:#f5f2df;font:17px/1.5 'Segoe UI',sans-serif}main{max-width:740px;margin:6vh auto;padding:24px}h1{font:900 clamp(52px,10vw,96px)/1 Georgia;margin:0;color:#f5bd5b;letter-spacing:-.06em}section{background:#1c302e;border:1px solid #49605a;border-radius:12px;padding:20px;margin:18px 0}label{display:block;margin:12px 0}select,button{font:inherit;border-radius:6px;padding:8px}button{background:#f5bd5b;color:#172320;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}progress{width:100%;height:21px;accent-color:#ffa871}progress.blue{accent-color:#70d8dc}small{color:#bad0c4}p{margin:.6em 0}
-.tunnel{display:flex;gap:5px;margin:8px 0 18px}.tile{flex:1;text-align:center;color:#fff;border-radius:4px;padding:9px 0;background:repeating-linear-gradient(125deg,#57585a 0 6px,#646568 6px 10px)}.shale{background:repeating-linear-gradient(5deg,#795438 0 5px,#896445 5px 7px)}.dug{background:#101b1b;color:#92dfbe}.active{outline:2px solid #ffd36d}output{color:#ffd36d;font-weight:bold}
-</style><style>
-#mine{max-width:960px;margin:28px auto;padding:20px}#mine h1{font-family:Georgia;color:#ffe4a7}#arena{display:block;width:100%;height:auto;background:#181c23;border-radius:10px}#mine button{margin:4px 4px 4px 0;padding:12px 18px}#mine button[aria-pressed=true]{outline:3px solid #91efdf}#mine header{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}#mine small{letter-spacing:.12em}#mine .controls{margin-top:12px}details{max-width:920px;margin:30px auto;padding:0 20px}summary{cursor:pointer}#readout{font-variant-numeric:tabular-nums;color:#ffd288}
-
-#record{margin:20px 0;padding:16px;background:#203431;border-radius:10px}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums}#record td{border-top:1px solid #52635c;padding:5px 2px}
-</style><article id="mine"><header><div><small>SOLO ARCADE / GUEST RACE</small><h1>Shaft Race</h1></div><b id="readout">Ready underground</b></header><p>Captain Red. Beat Blue to the crystal seam. Cruise steadily or drill harder and manage your heat.</p><label>Enter as <select id="mode"><option value="miner">Miner · captain Red</option><option value="fan">Spectator · back a crew</option></select></label><section id="ticket" hidden><strong>Practice pool</strong><p>Both crews run a four-sector course. Their pace changes at each sector. The final sprint takes four seconds.</p><label>Back <select id="side"><option>Red</option><option>Blue</option></select></label><label>Practice stake <select id="amount"><option value="5">5 credits</option><option value="10">10 credits</option><option value="0">Watch free</option></select></label><small>10 demo credits start on each side. Winners share the pool. Ties refund stakes. Balance: <output id="credits"></output></small></section><canvas id="arena" width="900" height="330" aria-label="Cross-section of the mine showing both crews racing toward a crystal seam"></canvas><p id="brief" role="status">Watch for a violet pulse in the rock. At the fork, choose a granite shortcut or a longer shale passage.</p><div class="controls"><button id="launch">Start solo race</button><button id="throttle" disabled aria-pressed="false">High power</button><button id="boost" disabled>Use boost · 1</button><button id="scan" hidden>Scan rock</button><button id="extract" hidden>Mine crystal · 2 seconds</button><span id="junction" hidden><button id="cut">Granite shortcut</button><button id="bend">Shale detour</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Sector times in seconds</caption><thead><tr><th>Crew / plan</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Record on Onyx</button><p id="saveStatus" role="status"></p></details></article><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaft Race</title><style>:root{color-scheme:dark;--ink:#101422;--line:#363c54;--gold:#ffc664;--paper:#f7eddd}*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 70% 0,#352741,transparent 60%),#10121c;font:16px/1.45 'Segoe UI',sans-serif;min-height:100vh}#mine{max-width:1080px;margin:auto;padding:clamp(15px,4vw,54px)}header,.trackbar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:italic 900 clamp(48px,8vw,96px)/.98 Georgia,serif;letter-spacing:-.07em;margin:0}header p{color:#dbbfaa;margin:8px 0 20px}#readout,.trackbar,summary{font:700 13px/1.5 Consolas,monospace}.track{overflow:hidden;border:1px solid #555168;border-radius:16px;background:#1b1d2e;box-shadow:0 22px 54px #07091670}.trackbar{padding:12px 20px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}#arena{display:block;width:100%;height:auto}#panel{margin-top:18px;padding:clamp(14px,3vw,28px);background:#1c2030;border:1px solid var(--line);border-radius:14px}select,button{font:inherit;color:inherit;background:#292f43;border:1px solid #52586d;border-radius:8px;padding:9px 14px}button,select,summary{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8ddbd9}button[aria-pressed=true]{background:#584335}.controls{justify-content:flex-start}.controls button,#saveRace{font-weight:700}#launch,#saveRace{background:var(--gold);color:#21191a;border-color:var(--gold)}#ticket,#record{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:8px}label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0}#brief{color:#e3d3ba}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:12px 0}#record td{border-top:1px solid var(--line)}#walletDock{position:fixed;top:16px;right:16px;z-index:5;max-width:min(370px,calc(100vw - 32px));background:#232839;border:1px solid var(--gold);border-radius:12px;padding:16px;box-shadow:0 10px 32px #0008;overflow-wrap:anywhere}#walletDock button{float:right;margin-left:12px}#saveStatus{margin-bottom:0}[hidden]{display:none!important}@media(max-width:600px){#mine{padding:12px}.trackbar{padding:8px}.controls{gap:6px}select,button{padding:8px}#panel{padding:12px}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Two horses. Four sectors. Race to the crystal seam.</p></div></header><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Red and Blue horses racing through Crystal Pass"></canvas></div><section id="panel"><label>Race mode <select id="mode"><option value="miner">Rider · Red</option><option value="fan">Spectator · back a crew</option></select></label><section id="ticket" hidden><strong>Practice pool</strong><p>Both crews run a four-sector course. Their pace changes at each sector. The final sprint takes four seconds.</p><label>Back <select id="side"><option>Red</option><option>Blue</option></select></label><label>Practice stake <select id="amount"><option value="5">5 credits</option><option value="10">10 credits</option><option value="0">Watch free</option></select></label><small>10 demo credits start on each side. Winners share the pool. Ties refund stakes. Balance: <output id="credits"></output></small></section><p id="brief" role="status">Watch for a violet pulse in the rock. At the fork, choose a granite shortcut or a longer shale passage.</p><div class="controls"><button id="launch">Start solo race</button><button id="throttle" disabled aria-pressed="false">Push pace</button><button id="boost" disabled>Sprint · 1</button><button id="scan" hidden>Scout seam</button><button id="extract" hidden>Collect crystal · 2 seconds</button><span id="junction" hidden><button id="cut">Granite shortcut</button><button id="bend">Shale detour</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Sector times in seconds</caption><thead><tr><th>Crew / plan</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Record on Onyx</button></details></section><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">×</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
 (()=>{
 const get=id=>document.getElementById(id);
 const canvas=get('arena'),ctx=canvas.getContext('2d');
@@ -22,7 +15,7 @@ function syncMode(){
   get('ticket').hidden=!watching;
   get('throttle').hidden=get('boost').hidden=watching;
   get('launch').textContent=watching?'Lock pick and watch':'Start solo race';
-  get('brief').textContent=watching?'Choose a crew before the drills start.':'Captain Red. Watch for a violet pulse beyond the fork. Scan it for a spare boost.';
+  get('brief').textContent=watching?'Choose a crew before the horses start.':'Ride Red. Watch for a violet pulse beyond the fork. Scan it for a spare boost.';
   showBalance();
 }
 get('mode').onchange=syncMode;
@@ -100,17 +93,43 @@ function breakthrough(){
   }
   victoryFrame=requestAnimationFrame(light);
 }
-function paint(){
-ctx.fillStyle='#191c22';ctx.fillRect(0,0,900,330);
-for(let row=0;row<13;row++)for(let col=-1;col<24;col++){
-let x=col*43+(row%2)*21,y=row*27;ctx.fillStyle=rockColors[Math.abs(col*17+row*11+row*col)%5];ctx.beginPath();ctx.moveTo(x,y+3);ctx.lineTo(x+38,y);ctx.lineTo(x+43,y+19);ctx.lineTo(x+27,y+26);ctx.lineTo(x+2,y+23);ctx.fill()}
-for(const [p,lane,color,label] of [[red,128,'#ff865f','RED'],[blue,237,'#74ddd5','BLUE']]){
-ctx.beginPath();ctx.moveTo(0,lane);for(let i=0;i<=Math.floor(p);i++)ctx.lineTo(66+i*7.45,yAt(i,lane));let x=66+p*7.45,y=yAt(p,lane);ctx.lineTo(x,y);ctx.strokeStyle='#101919';ctx.lineWidth=34;ctx.stroke();
-ctx.fillStyle=color;ctx.fillRect(x-26,y-8,29,15);ctx.fillStyle='#ded9bb';ctx.beginPath();ctx.moveTo(x+3,y-9);ctx.lineTo(x+18,y);ctx.lineTo(x+3,y+9);ctx.fill();ctx.fillStyle='#101414';ctx.fillRect(x-20,y-6,8,6);ctx.fillStyle=color;ctx.font='bold 15px sans-serif';ctx.fillText(label+'  '+Math.floor(p)+'%',18,lane-27);
+function horse(x,y,p,blueHorse){
+  const stride=quietMotion||phase==='idle'||phase==='done'?0:Math.sin(clock*12+(blueHorse?2:0));
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#11142080';ctx.beginPath();ctx.ellipse(0,12,26,4,0,0,Math.PI*2);ctx.fill();
+  ctx.translate(0,-3-Math.abs(stride)*2);
+  const coat=blueHorse?'#e0c6a9':'#bf724b', shadow=blueHorse?'#867969':'#7e4637';
+  function shape(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()}
+  for(const [hip,sign,far] of [[-12,1,true],[12,-1,true],[-14,-1,false],[10,1,false]]){
+    const knee=hip+sign*stride*8,hoof=hip+sign*stride*15;
+    ctx.strokeStyle=far?shadow:coat;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hip,-5);ctx.lineTo(knee,4);ctx.lineTo(hoof,12);ctx.stroke();
+    ctx.fillStyle='#292633';ctx.fillRect(hoof-2,10,6,3);
+  }
+  shape([[-17,-14],[-25,-16],[-32,-6],[-38,-4],[-30,-3],[-23,-6],[-17,-8]],'#392d35');
+  shape([[-20,-8],[-16,-16],[-5,-17],[8,-15],[17,-28],[18,-34],[22,-29],[26,-31],[26,-26],[33,-21],[31,-17],[25,-18],[18,-19],[13,-6],[5,-2],[-11,-2]],coat);
+  shape([[5,-15],[14,-29],[18,-30],[15,-19],[10,-12]],'#332d36');
+  ctx.fillStyle=blueHorse?'#54d8e6':'#ff554f';ctx.fillRect(-9,-17,12,8);
+  ctx.fillStyle='#201d28';ctx.fillRect(24,-25,2,2);ctx.restore();
 }
-for(let i=0;i<8;i++){let x=821+(i%3)*11,y=65+i*23;ctx.fillStyle=i%2?'#a9ffe5':'#63cdbd';ctx.beginPath();ctx.moveTo(x,y-16);ctx.lineTo(x+8,y);ctx.lineTo(x-2,y+17);ctx.lineTo(x-7,y);ctx.fill()}
-paintEffects();drawPocket();ctx.fillStyle='#ffebbf';ctx.font='bold 15px monospace';ctx.fillText('ORE SEAM',787,39);
-get('readout').textContent=Math.floor(clock)+'s · Heat '+Math.round(heat)+'% · '+material();
+function paint(){
+  const sky=ctx.createLinearGradient(0,0,0,330);sky.addColorStop(0,'#352941');sky.addColorStop(.52,'#bd765f');sky.addColorStop(1,'#353049');ctx.fillStyle=sky;ctx.fillRect(0,0,900,330);
+  ctx.fillStyle='#ffc787';ctx.beginPath();ctx.arc(670,54,31,0,Math.PI*2);ctx.fill();
+  for(const [base,amp,color,step] of [[72,39,'#765567',51],[93,26,'#534458',39],[103,16,'#393447',31]]){
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,330);
+    for(let x=0;x<=930;x+=step)ctx.lineTo(x,base-amp*(.5+.5*Math.sin(x*.018+step)*Math.cos(x*.039)));
+    ctx.lineTo(930,330);ctx.fill();
+  }
+  for(const [p,lane,color,label] of [[red,128,'#ff876c','RED'],[blue,237,'#78e1e8','BLUE']]){
+    ctx.fillStyle='#372f3c';ctx.fillRect(0,lane+13,900,29);
+    ctx.fillStyle='#b38975';ctx.fillRect(0,lane+13,900,3);
+    for(let x=8;x<900;x+=28){ctx.fillStyle='#69515a';ctx.fillRect(x,lane+24,12,2)}
+    ctx.fillStyle=color;ctx.font='bold 15px monospace';ctx.fillText(label+'  '+Math.floor(p)+'%',16,lane-41);
+    horse(66+p*7.45,yAt(p,lane),p,label==='BLUE');
+  }
+  for(let row=0;row<14;row++)for(let col=0;col<2;col++){ctx.fillStyle=(row+col)%2?'#353044':'#fae3c7';ctx.fillRect(829+col*7,102+row*11,7,11)}
+  ctx.fillStyle='#ffdeb2';ctx.font='bold 13px monospace';ctx.fillText('FINISH',810,88);
+  paintEffects();drawPocket();
+  get('readout').textContent=Math.floor(clock)+'s · '+(watching?'Spectator':'Exertion '+Math.round(heat)+'%');
 }
 function power(v){high=v;get('throttle').setAttribute('aria-pressed',String(v))}
 function controls(){
@@ -166,6 +185,7 @@ function enableRecording(redId, blueId) {
   button.onclick = async () => {
     if (button.disabled) return;
     button.disabled = true;
+    get('walletDock').hidden=false;
     get('launch').disabled = true;
     let submitted = false;
     try {
@@ -256,15 +276,15 @@ if(extracting>0){
   extracting=Math.max(0,extracting-dt);
   if(extracting===0){
     extracted=true;spare=1;
-    get('boost').textContent='Use boost · '+(used?1:2);
-    get('brief').textContent='Crystal recovered. Your drill has an extra boost.';
+    get('boost').textContent='Sprint · '+(used?1:2);
+    get('brief').textContent='Crystal recovered. Your horse has an extra sprint.';
   }
 }
 const fraction=Math.min(1,(100-red)/rp || 1,(100-blue)/bp || 1);
 red=Math.min(100,red+rp*fraction);blue=Math.min(100,blue+bp*fraction);burst=Math.max(0,burst-dt);
 heat=Math.min(100,Math.max(0,heat+dt*(high?8:-6)));
-if(heat>=100&&!hot){hot=true;power(false);get('brief').textContent='Drill overheated. Cooling on low power.'}
-if(hot&&heat<=45){hot=false;get('brief').textContent='Drill cooled. High power available.'}
+if(heat>=100&&!hot){hot=true;power(false);get('brief').textContent='Red needs to recover. Easing the pace.'}
+if(hot&&heat<=45){hot=false;get('brief').textContent='Red has recovered. Push pace is available.'}
 if(Math.max(red,blue)>=94 && dt>0){
   const remaining=Math.min((100-red)/(rp/dt),(100-blue)/(bp/dt));
   finalStretch={start:now,clock,red,blue,duration:Math.max(3,remaining),redGain:rp/dt*remaining,blueGain:bp/dt*remaining};
@@ -281,16 +301,17 @@ get('launch').onclick=()=>{
   watching=get('mode').value==='fan';
   wager=watching?Number(get('amount').value)*100:0;
   if(wager>balance){get('brief').textContent='Choose a smaller stake or Watch free.';return}
+  get('walletDock').hidden=true;
   get('record').open=false;
   get('record').hidden=true;
   backed=get('side').value;
   balance-=wager;
   showBalance();
   for(const id of ['mode','side','amount'])get(id).disabled=true;
-  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); red=blue=heat=clock=burst=0;used=hot=false;power(false);route='';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Use boost · 1';get('brief').textContent=watching?'Pick locked. Both crews are drilling.':'Drilling. Toggle high power for speed. Switch it off to shed heat.';controls();
+  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); red=blue=heat=clock=burst=0;used=hot=false;power(false);route='';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Sprint · 1';get('brief').textContent=watching?'Pick locked. Both horses are racing.':'Push the pace for speed. Ease off to recover.';controls();
   if(watching){redPlan=Math.floor(Math.random()*64);bluePlan=Math.floor(Math.random()*64);spectatorElapsed=0;requestAnimationFrame(spectatorFrame)}else requestAnimationFrame(frame)};
 get('throttle').onclick=()=>power(!high);
-get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Use boost · 1':'Boost spent';get('brief').textContent='Double drilling speed for four seconds.';controls()};
+get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Sprint · 1':'Boost spent';get('brief').textContent='Double galloping speed for four seconds.';controls()};
 get('scan').onclick=()=>{
   const x=66+red*7.45,y=yAt(red,128);
   echo={start:clock,x,y,range:Math.hypot((pocketAt-red)*7.45,yAt(pocketAt,128)-22-y)};
@@ -298,6 +319,7 @@ get('scan').onclick=()=>{
 };
 get('extract').onclick=()=>{extracting=2;power(false);get('brief').textContent='Cutting the crystal free. Blue is still racing.';controls()};
 for(const id of ['cut','bend'])get(id).onclick=()=>{route=id;phase='run';last=performance.now();get('brief').textContent=id==='cut'?'Cutting through granite.':'Following the longer shale passage.';controls();requestAnimationFrame(frame)};
+get('dismissWallet').onclick=()=>{get('walletDock').hidden=true};
 syncMode();paint();
 })();
 </script></html>
