@@ -5,7 +5,7 @@
 #mine{max-width:960px;margin:28px auto;padding:20px}#mine h1{font-family:Georgia;color:#ffe4a7}#arena{display:block;width:100%;height:auto;background:#181c23;border-radius:10px}#mine button{margin:4px 4px 4px 0;padding:12px 18px}#mine button[aria-pressed=true]{outline:3px solid #91efdf}#mine header{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}#mine small{letter-spacing:.12em}#mine .controls{margin-top:12px}details{max-width:920px;margin:30px auto;padding:0 20px}summary{cursor:pointer}#readout{font-variant-numeric:tabular-nums;color:#ffd288}
 
 #record{margin:20px 0;padding:16px;background:#203431;border-radius:10px}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums}#record td{border-top:1px solid #52635c;padding:5px 2px}
-</style><article id="mine"><header><div><small>SOLO ARCADE / GUEST RACE</small><h1>Shaft Race</h1></div><b id="readout">Ready underground</b></header><p>Captain Red. Beat Blue to the crystal seam. Cruise steadily or drill harder and manage your heat.</p><label>Enter as <select id="mode"><option value="miner">Miner · captain Red</option><option value="fan">Spectator · back a crew</option></select></label><section id="ticket" hidden><strong>Practice pool</strong><p>Both crews run a four-sector course. Their pace changes at each sector. The final sprint takes four seconds.</p><label>Back <select id="side"><option>Red</option><option>Blue</option></select></label><label>Practice stake <select id="amount"><option value="5">5 credits</option><option value="10">10 credits</option><option value="0">Watch free</option></select></label><small>10 demo credits start on each side. Winners share the pool. Ties refund stakes. Balance: <output id="credits"></output></small></section><canvas id="arena" width="900" height="330" aria-label="Cross-section of the mine showing both crews racing toward a crystal seam"></canvas><p id="brief" role="status">Watch for a violet pulse in the rock. At the fork, choose a granite shortcut or a longer shale passage.</p><div class="controls"><button id="launch">Start solo race</button><button id="throttle" disabled aria-pressed="false">High power</button><button id="boost" disabled>Use boost · 1</button><button id="scan" hidden>Scan rock</button><button id="extract" hidden>Mine crystal · 2 seconds</button><span id="junction" hidden><button id="cut">Granite shortcut</button><button id="bend">Shale detour</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Sector times in seconds</caption><thead><tr><th>Crew / plan</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><small>Local practice result</small></details></article><script>
+</style><article id="mine"><header><div><small>SOLO ARCADE / GUEST RACE</small><h1>Shaft Race</h1></div><b id="readout">Ready underground</b></header><p>Captain Red. Beat Blue to the crystal seam. Cruise steadily or drill harder and manage your heat.</p><label>Enter as <select id="mode"><option value="miner">Miner · captain Red</option><option value="fan">Spectator · back a crew</option></select></label><section id="ticket" hidden><strong>Practice pool</strong><p>Both crews run a four-sector course. Their pace changes at each sector. The final sprint takes four seconds.</p><label>Back <select id="side"><option>Red</option><option>Blue</option></select></label><label>Practice stake <select id="amount"><option value="5">5 credits</option><option value="10">10 credits</option><option value="0">Watch free</option></select></label><small>10 demo credits start on each side. Winners share the pool. Ties refund stakes. Balance: <output id="credits"></output></small></section><canvas id="arena" width="900" height="330" aria-label="Cross-section of the mine showing both crews racing toward a crystal seam"></canvas><p id="brief" role="status">Watch for a violet pulse in the rock. At the fork, choose a granite shortcut or a longer shale passage.</p><div class="controls"><button id="launch">Start solo race</button><button id="throttle" disabled aria-pressed="false">High power</button><button id="boost" disabled>Use boost · 1</button><button id="scan" hidden>Scan rock</button><button id="extract" hidden>Mine crystal · 2 seconds</button><span id="junction" hidden><button id="cut">Granite shortcut</button><button id="bend">Shale detour</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Sector times in seconds</caption><thead><tr><th>Crew / plan</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Record on Onyx</button><p id="saveStatus" role="status"></p></details></article><script>
 (()=>{
 const get=id=>document.getElementById(id);
 const canvas=get('arena'),ctx=canvas.getContext('2d');
@@ -158,6 +158,49 @@ function coursePosition(sectors,elapsed){
   }
   return 100;
 }
+function enableRecording(redId, blueId) {
+  const button = get('saveRace');
+  const status = get('saveStatus');
+  button.disabled = false;
+  status.textContent = '';
+  button.onclick = async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    get('launch').disabled = true;
+    let submitted = false;
+    try {
+      const wallet = window.adena;
+      if (!wallet) throw Error('Open the game in Brave with Adena enabled.');
+      status.textContent = 'Checking your Onyx account…';
+      let account;
+      try { account = await wallet.GetAccount(); } catch { /* Connection may be needed. */ }
+      if (account?.status !== 'success') {
+        let connection;
+        try { connection = await wallet.AddEstablish('Shaft Race'); } catch (error) { connection = error; }
+        if (connection?.status !== 'success' && connection?.type !== 'ALREADY_CONNECTED' && Number(connection?.code) !== 4001) throw connection;
+        account = await wallet.GetAccount();
+      }
+      if (account?.status !== 'success') throw account;
+      if (account.data?.chainId !== 'onyx-1' || !account.data.address) throw Error('Select Onyx in Adena and try again.');
+      status.textContent = 'Review the practice result in Adena.';
+      const response = await wallet.DoContract({
+        messages: [{type:'/vm.m_call', value:{
+          caller:account.data.address,
+          pkg_path:'gno.land/r/g1y9ta807kpnks25eddvjzfpd9jlycgty0xxj99p/raceresults',
+          func:'Record', args:[String(redId), String(blueId)], send:''
+        }}], memo:'Shaft Race spectator result'
+      });
+      if (response?.status !== 'success') throw response;
+      submitted = true;
+      status.textContent = 'Submitted to Onyx. ' + (response.data?.hash || 'See Adena activity for the receipt.');
+    } catch (error) {
+      status.textContent = (error?.message || error?.type || 'Wallet request interrupted.') + ' Check Adena activity before retrying.';
+    } finally {
+      button.disabled = submitted;
+      get('launch').disabled = false;
+    }
+  };
+}
 function showRecord(redId,blueId){
   const rows=get('times');
   rows.replaceChildren();
@@ -176,7 +219,9 @@ function showRecord(redId,blueId){
   }
   const gap=totals[1]-totals[0];
   get('margin').textContent=gap===0?'Both crews finished together.':(gap>0?'Red':'Blue')+' reached the seam '+Math.abs(gap)/1000+' seconds earlier.';
+  enableRecording(redId,blueId);
   get('record').hidden=false;
+  get('record').open=true;
 }
 function spectatorFrame(now){
   const r=splits(redPlan), b=splits(bluePlan);
