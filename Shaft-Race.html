@@ -1,5 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaft Race</title><style>:root{color-scheme:dark;--ink:#101422;--line:#363c54;--gold:#ffc664;--paper:#f7eddd}*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 70% 0,#352741,transparent 60%),#10121c;font:16px/1.45 'Segoe UI',sans-serif;min-height:100vh}#mine{max-width:1080px;margin:auto;padding:clamp(15px,4vw,54px)}header,.trackbar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:italic 900 clamp(48px,8vw,96px)/.98 Georgia,serif;letter-spacing:-.07em;margin:0}header p{color:#dbbfaa;margin:8px 0 20px}#readout,.trackbar,summary{font:700 13px/1.5 Consolas,monospace}.track{overflow:hidden;border:1px solid #555168;border-radius:16px;background:#1b1d2e;box-shadow:0 22px 54px #07091670}.trackbar{padding:12px 20px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}#arena{display:block;width:100%;height:auto}#panel{margin-top:18px;padding:clamp(14px,3vw,28px);background:#1c2030;border:1px solid var(--line);border-radius:14px}select,button{font:inherit;color:inherit;background:#292f43;border:1px solid #52586d;border-radius:8px;padding:9px 14px}button,select,summary{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8ddbd9}button[aria-pressed=true]{background:#584335}.controls{justify-content:flex-start}.controls button,#saveRace{font-weight:700}#launch,#saveRace{background:var(--gold);color:#21191a;border-color:var(--gold)}#ticket,#record{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:8px}label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0}#brief{color:#e3d3ba}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:12px 0}#record td{border-top:1px solid var(--line)}#walletDock{position:fixed;top:16px;right:16px;z-index:5;max-width:min(370px,calc(100vw - 32px));background:#232839;border:1px solid var(--gold);border-radius:12px;padding:16px;box-shadow:0 10px 32px #0008;overflow-wrap:anywhere}#walletDock button{float:right;margin-left:12px}#saveStatus{margin-bottom:0}[hidden]{display:none!important}@media(max-width:600px){#mine{padding:12px}.trackbar{padding:8px}.controls{gap:6px}select,button{padding:8px}#panel{padding:12px}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Red and Blue are racing. Get to the finish line first!</p></div></header><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Red and Blue horses racing through Crystal Pass"></canvas></div><section id="panel"><label>How do you want to play? <select id="mode"><option value="miner">Ride Red</option><option value="fan">Watch the horses</option></select></label><section id="ticket" hidden><strong>Pick a horse to cheer for</strong><p>Choose Red or Blue, then press Watch the race.</p><label>Cheer for <select id="side"><option>Red</option><option>Blue</option></select></label><details><summary>Play with pretend points (optional)</summary><label>Points to play <select id="amount"><option value="5">5 points</option><option value="10">10 points</option><option value="0" selected>0 points</option></select></label><small>If your horse wins, you share the points. A tie gives your points back. Your points: <output id="credits"></output></small></details></section><p id="brief" role="status">Press Start race. Red runs on her own.</p><div class="controls"><button id="launch">Start race</button><button id="throttle" disabled aria-pressed="false">Run faster</button><button id="boost" disabled>Speed burst x 1</button><button id="scan" hidden>Look for a crystal</button><button id="extract" hidden>Get crystal (stop for 2 seconds)</button><span id="junction" hidden><button id="cut">Short, rocky path</button><button id="bend">Long, smooth path</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Time for each part (seconds)</caption><thead><tr><th>Horse</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Save result with wallet (optional)</button></details></section><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">x</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaft Race</title><style>:root{color-scheme:dark;--ink:#101422;--line:#363c54;--gold:#ffc664;--paper:#f7eddd}*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 70% 0,#352741,transparent 60%),#10121c;font:16px/1.45 'Segoe UI',sans-serif;min-height:100vh}#mine{max-width:1080px;margin:auto;padding:clamp(15px,4vw,54px)}header,.trackbar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:italic 900 clamp(48px,8vw,96px)/.98 Georgia,serif;letter-spacing:-.07em;margin:0}header p{color:#dbbfaa;margin:8px 0 20px}#readout,.trackbar,summary{font:700 13px/1.5 Consolas,monospace}.track{overflow:hidden;border:1px solid #555168;border-radius:16px;background:#1b1d2e;box-shadow:0 22px 54px #07091670}.trackbar{padding:12px 20px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}#arena{display:block;width:100%;height:auto}#panel{margin-top:18px;padding:clamp(14px,3vw,28px);background:#1c2030;border:1px solid var(--line);border-radius:14px}select,button{font:inherit;color:inherit;background:#292f43;border:1px solid #52586d;border-radius:8px;padding:9px 14px}button,select,summary{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8ddbd9}button[aria-pressed=true]{background:#584335}.controls{justify-content:flex-start}.controls button,#saveRace{font-weight:700}#launch,#saveRace{background:var(--gold);color:#21191a;border-color:var(--gold)}#ticket,#record{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:8px}label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0}#brief{color:#e3d3ba}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:12px 0}#record td{border-top:1px solid var(--line)}#walletDock{position:fixed;top:16px;right:16px;z-index:5;max-width:min(370px,calc(100vw - 32px));background:#232839;border:1px solid var(--gold);border-radius:12px;padding:16px;box-shadow:0 10px 32px #0008;overflow-wrap:anywhere}#walletDock button{float:right;margin-left:12px}#saveStatus{margin-bottom:0}[hidden]{display:none!important}@media(max-width:600px){#mine{padding:12px}.trackbar{padding:8px}.controls{gap:6px}select,button{padding:8px}#panel{padding:12px}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Red and Blue are racing. Get to the finish line first!</p></div></header><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Red and Blue horses racing through Crystal Pass"></canvas></div><section id="panel"><label>How do you want to play? <select id="mode"><option value="miner">Ride Red</option><option value="fan">Watch the horses</option></select></label><section id="ticket" hidden><strong>Pick a horse to cheer for</strong><p>Choose Red or Blue, then press Watch the race.</p><label>Cheer for <select id="side"><option>Red</option><option>Blue</option></select></label><details><summary>Play with pretend points (optional)</summary><label>Points to play <select id="amount"><option value="5">5 points</option><option value="10">10 points</option><option value="0" selected>0 points</option></select></label><small>If your horse wins, you share the points. A tie gives your points back. Your points: <output id="credits"></output></small></details></section><p id="brief" role="status">Press Start race. Red runs on her own.</p><div class="controls"><button id="launch">Start race</button><button id="throttle" disabled aria-pressed="false">Run faster</button><button id="boost" disabled>Speed burst × 1</button><button id="scan" hidden>Look for a crystal</button><button id="extract" hidden>Get crystal (stop for 1 second)</button><span id="junction" hidden><button id="cut">Short, rocky path</button><button id="bend">Long, smooth path</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Official race times (seconds, played at 2× speed)</caption><thead><tr><th>Horse</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Save result with wallet (optional)</button></details></section><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">×</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
 (()=>{
+const raceSpeed = 2;
 const get=id=>document.getElementById(id);
 const canvas=get('arena'),ctx=canvas.getContext('2d');
 let phase='idle',red=0,blue=0,clock=0,heat=0,hot=false,high=false,burst=0,used=false,route='',last=0,profile=0;
@@ -152,7 +153,7 @@ function paint(){
   for(let row=0;row<14;row++)for(let col=0;col<2;col++){ctx.fillStyle=(row+col)%2?'#353044':'#fae3c7';ctx.fillRect(829+col*7,102+row*11,7,11)}
   ctx.fillStyle='#ffdeb2';ctx.font='bold 13px monospace';ctx.fillText('FINISH',810,88);
   paintEffects();drawPocket();
-  get('readout').textContent=Math.floor(clock)+'s � '+(watching?'Watching':(hot?'Red is resting':heat>65?'Red is getting tired':high?'Red is running fast':'Red is running steady'));
+  get('readout').textContent=Math.floor(clock/raceSpeed)+'s · '+(watching?'Watching':(hot?'Red is resting':heat>65?'Red is getting tired':high?'Red is running fast':'Red is running steady'));
 }
 function power(v){high=v;get('throttle').textContent=v?'Slow down':'Run faster';get('throttle').setAttribute('aria-pressed',String(v))}
 function controls(){
@@ -163,21 +164,21 @@ get('throttle').disabled=phase!=='run'||hot||extracting>0;get('boost').disabled=
 // Animate the remaining approach at the crews' relative speeds.
 let finalStretch;
 function finishFrame(now){
-  const elapsed=Math.min(finalStretch.duration,(now-finalStretch.start)/1000);
+  const elapsed=Math.min(finalStretch.duration,(now-finalStretch.start)*raceSpeed/1000);
   const progress=elapsed/finalStretch.duration;
   red=finalStretch.red+finalStretch.redGain*progress;
   blue=finalStretch.blue+finalStretch.blueGain*progress;
   clock=finalStretch.clock+elapsed;
   paint();
   if(progress<1){
-    const message='Final stretch � '+Math.ceil(finalStretch.duration-elapsed)+'s to the finish';
+    const message='Final stretch · '+Math.ceil((finalStretch.duration-elapsed)/raceSpeed)+'s to the finish';
     if(get('brief').textContent!==message)get('brief').textContent=message;
     requestAnimationFrame(finishFrame);
     return;
   }
   phase='done';
   const winner=Math.abs(red-blue)<.0001?'tie':red>blue?'Red':'Blue';
-  get('brief').textContent=winner==='tie'?'It's a tie! Both horses finished together.':winner+' wins!';
+  get('brief').textContent=winner==='tie'?'It’s a tie! Both horses finished together.':winner+' wins!';
   get('launch').disabled=false;
   get('launch').textContent='Race again';
   settle(winner);
@@ -214,7 +215,7 @@ function enableRecording(redId, blueId) {
     try {
       const wallet = window.adena;
       if (!wallet) throw Error('Open the game in Brave with Adena enabled.');
-      status.textContent = 'Checking your Onyx account.';
+      status.textContent = 'Checking your Onyx account…';
       let account;
       try { account = await wallet.GetAccount(); } catch { /* Connection may be needed. */ }
       if (account?.status !== 'success') {
@@ -270,26 +271,26 @@ function spectatorFrame(now){
   const r=splits(redPlan), b=splits(bluePlan);
   const total=xs=>xs.reduce((a,v)=>a+v,0);
   const finish=Math.min(total(r),total(b));
-  spectatorElapsed=Math.min(finish,spectatorElapsed+Math.min(120,now-last));
+  spectatorElapsed=Math.min(finish,spectatorElapsed+raceSpeed*Math.min(120,now-last));
   last=now; clock=spectatorElapsed/1000;
   red=coursePosition(r,spectatorElapsed); blue=coursePosition(b,spectatorElapsed);
   paint();
-  get('readout').textContent=clock.toFixed(1)+'s � Red '+Math.floor(red)+'% � Blue '+Math.floor(blue)+'%';
+  get('readout').textContent=(clock/raceSpeed).toFixed(1)+'s · Red '+Math.floor(red)+'% · Blue '+Math.floor(blue)+'%';
   if(spectatorElapsed<finish){
-    if(finish-spectatorElapsed<=4000)get('brief').textContent='Final stretch � '+Math.ceil((finish-spectatorElapsed)/1000)+'s to the finish';
+    if(finish-spectatorElapsed<=4000)get('brief').textContent='Final stretch · '+Math.ceil((finish-spectatorElapsed)/(1000*raceSpeed))+'s to the finish';
     requestAnimationFrame(spectatorFrame);
     return;
   }
   const winner=total(r)===total(b)?'tie':total(r)<total(b)?'Red':'Blue';
   phase='done';get('launch').disabled=false;get('launch').textContent='Race again';
-  get('brief').textContent=(winner==='tie'?'It's a tie!':winner+' wins!')+' Red: '+(total(r)/1000)+' seconds. Blue: '+(total(b)/1000)+' seconds.';
+  get('brief').textContent=(winner==='tie'?'It’s a tie!':winner+' wins!')+' Official times: Red '+(total(r)/1000)+' seconds. Blue: '+(total(b)/1000)+' seconds.';
   showRecord(redPlan,bluePlan);
   settle(winner);
   breakthrough();
 }
 function frame(now){
 if(phase!=='run')return;
-const dt=Math.min((now-last)/1000,.12);last=now;clock+=dt;
+const dt=raceSpeed*Math.min((now-last)/1000,.12);last=now;clock+=dt;
 
 const speed=material()==='granite'?1.75:2.35;
 let rp=dt*speed*(high?1.42:1)*(burst>0?2:1)*(hot?.45:1)*(route==='bend'&&red>=35&&red<88?.8:1);
@@ -299,7 +300,7 @@ if(extracting>0){
   extracting=Math.max(0,extracting-dt);
   if(extracting===0){
     extracted=true;spare=1;
-    get('boost').textContent='Speed burst x '+(used?1:2);
+    get('boost').textContent='Speed burst × '+(used?1:2);
     get('brief').textContent='You got the crystal! Red has one more speed burst.';
   }
 }
@@ -331,14 +332,14 @@ get('launch').onclick=()=>{
   balance-=wager;
   showBalance();
   for(const id of ['mode','side','amount'])get(id).disabled=true;
-  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); red=blue=heat=clock=burst=0;used=hot=false;power(false);route='';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Speed burst x 1';get('brief').textContent=watching?'Here they go! Watch for your horse.':'Press Run faster to speed up. Press Slow down when Red gets tired.';controls();
+  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); red=blue=heat=clock=burst=0;used=hot=false;power(false);route='';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Speed burst × 1';get('brief').textContent=watching?'Here they go! Watch for your horse.':'Press Run faster to speed up. Press Slow down when Red gets tired.';controls();
   if(watching){redPlan=Math.floor(Math.random()*64);bluePlan=Math.floor(Math.random()*64);spectatorElapsed=0;requestAnimationFrame(spectatorFrame)}else requestAnimationFrame(frame)};
 get('throttle').onclick=()=>power(!high);
-get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Speed burst x 1':'Burst used';get('brief').textContent='Red runs twice as fast for four seconds!';controls()};
+get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Speed burst × 1':'Burst used';get('brief').textContent='Red runs twice as fast for two seconds!';controls()};
 get('scan').onclick=()=>{
   const x=66+red*7.45,y=yAt(red,128);
   echo={start:clock,x,y,range:Math.hypot((pocketAt-red)*7.45,yAt(pocketAt,128)-22-y)};
-  get('brief').textContent='Looking for a crystal.';controls();paint();
+  get('brief').textContent='Looking for a crystal…';controls();paint();
 };
 get('extract').onclick=()=>{extracting=2;power(false);get('brief').textContent='Red is picking up the crystal. Blue is still running!';controls()};
 for(const id of ['cut','bend'])get(id).onclick=()=>{route=id;phase='run';last=performance.now();get('brief').textContent=id==='cut'?'Red takes the short, rocky path.':'Red takes the long, smooth path.';controls();requestAnimationFrame(frame)};
@@ -346,4 +347,3 @@ get('dismissWallet').onclick=()=>{get('walletDock').hidden=true};
 syncMode();paint();
 })();
 </script></html>
-
