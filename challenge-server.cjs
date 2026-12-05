@@ -3,6 +3,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const rooms = new Map();
+const boardFile = process.env.SHAFT_BOARD_FILE || path.join(__dirname,'shaft-scores.json');
+let scores = fs.existsSync(boardFile) ? JSON.parse(fs.readFileSync(boardFile,'utf8')) : [];
+function scoreRace(room) {
+  if (!room.result || room.scored) return;
+  const entries = sides.filter(side=>room.horses[side].finish!==null).map(side=>({
+    rider:room.names[side] || (side+' rider'), horse:side,
+    ms:Math.round(room.horses[side].finish-room.start), race:room.id
+  }));
+  const next = scores.concat(entries).sort((a,b)=>a.ms-b.ms).slice(0,10);
+  fs.writeFileSync(boardFile+'.tmp', JSON.stringify(next));
+  fs.renameSync(boardFile+'.tmp',boardFile);
+  scores=next;
+  room.scored=true;
+}
 const sides = ['Brown','White'];
 const now = () => performance.now();
 function horse() {
@@ -33,6 +47,7 @@ function reply(res, code, body) {
 }
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost');
+  if(req.method==='GET' && url.pathname==='/api/leaderboard') return reply(res,200,scores.map(({rider,horse,ms})=>({rider,horse,ms})));
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
     return fs.createReadStream(path.join(__dirname,'Shaft-Race.html')).pipe(res);
@@ -42,7 +57,7 @@ const server = http.createServer((req,res) => {
   if(req.method==='POST' && url.pathname==='/rooms'){
     if(rooms.size>=500) return reply(res,503,{error:'All rooms are busy.'});
     const id=randomUUID(), token=randomUUID();
-    rooms.set(id,{created:time, keys:{Brown:token}, ready:{}, horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null});
+    rooms.set(id,{id,names:{},created:time, keys:{Brown:token}, ready:{}, horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null});
     return reply(res,201,{id,token,side:'Brown'});
   }
   const match=url.pathname.match(/^\/rooms\/([a-f0-9-]+)\/(join|state|ready|burst|mine)$/);
@@ -57,7 +72,9 @@ const server = http.createServer((req,res) => {
   const side=sides.find(s=>room.keys[s] && req.headers.authorization==='Bearer '+room.keys[s]);
   if(!side) return reply(res,403,{error:'Join the room first.'});
   advance(room,time);
+  try {scoreRace(room);} catch {return reply(res,503,{error:'Saving the finish. Please try again.'});}
   if(action==='ready' && req.method==='POST'){
+    if (!room.ready[side]) room.names[side]=(url.searchParams.get('rider')||'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,20);
     room.ready[side]=true;
     if(!room.start && sides.every(s=>room.ready[s])) room.tick=room.start=time+3000;
   }else if(['burst','mine'].includes(action) && req.method==='POST'){
