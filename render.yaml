@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: shaft-race
+    runtime: node
+    plan: free
+    buildCommand: node --check challenge-server.cjs
+    startCommand: node challenge-server.cjs
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
