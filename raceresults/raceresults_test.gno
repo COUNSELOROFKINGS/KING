@@ -10,7 +10,7 @@ func TestRecords(cur realm, t *testing.T) {
     id := Record(cross(cur), 0, 63)
     path := "/" + strconv.Itoa(id)
     first := Render(path)
-    if !strings.Contains(first, "Red reached the seam first.") || !strings.Contains(first, "44500") {
+    if !strings.Contains(first, "Brown reached the seam first.") || !strings.Contains(first, "44500") {
         t.Fatal(first)
     }
     next := Record(cross(cur), 1, 4)

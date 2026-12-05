@@ -6,17 +6,17 @@ import (
 )
 
 type result struct {
-    red int
-    blue int
+    brown int
+    white int
 }
 
 var records []result
 
 // Record stores submitted practice plans. The engine computes both finish times.
-func Record(_ realm, red, blue int) int {
-    raceengine.Splits(red)
-    raceengine.Splits(blue)
-    records = append(records, result{red: red, blue: blue})
+func Record(_ realm, brown, white int) int {
+    raceengine.Splits(brown)
+    raceengine.Splits(white)
+    records = append(records, result{brown: brown, white: white})
     return len(records)
 }
 
@@ -32,14 +32,14 @@ func Render(path string) string {
         return "Race result unavailable."
     }
     entry := records[id-1]
-    winner := raceengine.Winner(entry.red, entry.blue)
+    winner := raceengine.Winner(entry.brown, entry.white)
     headline := winner + " reached the seam first."
     if winner == "tie" {
         headline = "Both crews reached the seam together."
     }
     return "# Shaft Race " + strconv.Itoa(id) + "\n\n" + headline +
         "\n\n| Crew | Plan | Finish (ms) |\n| --- | --- | --- |\n" +
-        row("Red", entry.red) + row("Blue", entry.blue) +
+        row("Brown", entry.brown) + row("White", entry.white) +
         "\nPractice result calculated from the submitted plans."
 }
 

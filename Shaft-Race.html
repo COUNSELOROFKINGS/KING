@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaft Race</title><style>:root{color-scheme:dark;--ink:#101422;--line:#363c54;--gold:#ffc664;--paper:#f7eddd}*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 70% 0,#352741,transparent 60%),#10121c;font:16px/1.45 'Segoe UI',sans-serif;min-height:100vh}#mine{max-width:1080px;margin:auto;padding:clamp(15px,4vw,54px)}header,.trackbar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:italic 900 clamp(48px,8vw,96px)/.98 Georgia,serif;letter-spacing:-.07em;margin:0}header p{color:#dbbfaa;margin:8px 0 20px}#readout,.trackbar,summary{font:700 13px/1.5 Consolas,monospace}.track{overflow:hidden;border:1px solid #555168;border-radius:16px;background:#1b1d2e;box-shadow:0 22px 54px #07091670}.trackbar{padding:12px 20px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}#arena{display:block;width:100%;height:auto}#panel{margin-top:18px;padding:clamp(14px,3vw,28px);background:#1c2030;border:1px solid var(--line);border-radius:14px}select,button{font:inherit;color:inherit;background:#292f43;border:1px solid #52586d;border-radius:8px;padding:9px 14px}button,select,summary{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8ddbd9}button[aria-pressed=true]{background:#584335}.controls{justify-content:flex-start}.controls button,#saveRace{font-weight:700}#launch,#saveRace{background:var(--gold);color:#21191a;border-color:var(--gold)}#ticket,#record{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:8px}label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0}#brief{color:#e3d3ba}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:12px 0}#record td{border-top:1px solid var(--line)}#walletDock{position:fixed;top:16px;right:16px;z-index:5;max-width:min(370px,calc(100vw - 32px));background:#232839;border:1px solid var(--gold);border-radius:12px;padding:16px;box-shadow:0 10px 32px #0008;overflow-wrap:anywhere}#walletDock button{float:right;margin-left:12px}#saveStatus{margin-bottom:0}[hidden]{display:none!important}@media(max-width:600px){#mine{padding:12px}.trackbar{padding:8px}.controls{gap:6px}select,button{padding:8px}#panel{padding:12px}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Red and Blue are racing. Get to the finish line first!</p></div></header><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Red and Blue horses racing through Crystal Pass"></canvas></div><section id="panel"><label>How do you want to play? <select id="mode"><option value="miner">Ride Red</option><option value="fan">Watch the horses</option></select></label><section id="ticket" hidden><strong>Pick a horse to cheer for</strong><p>Choose Red or Blue, then press Watch the race.</p><label>Cheer for <select id="side"><option>Red</option><option>Blue</option></select></label><details><summary>Play with pretend points (optional)</summary><label>Points to play <select id="amount"><option value="5">5 points</option><option value="10">10 points</option><option value="0" selected>0 points</option></select></label><small>If your horse wins, you share the points. A tie gives your points back. Your points: <output id="credits"></output></small></details></section><p id="brief" role="status">Press Start race. Red runs on her own.</p><div class="controls"><button id="launch">Start race</button><button id="throttle" disabled aria-pressed="false">Run faster</button><button id="boost" disabled>Speed burst × 1</button><button id="scan" hidden>Look for a crystal</button><button id="extract" hidden>Get crystal (stop for 1 second)</button><span id="junction" hidden><button id="cut">Short, rocky path</button><button id="bend">Long, smooth path</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Official race times (seconds, played at 2× speed)</caption><thead><tr><th>Horse</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Save result with wallet (optional)</button></details></section><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">×</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shaft Race</title><style>:root{color-scheme:dark;--ink:#101422;--line:#363c54;--gold:#ffc664;--paper:#f7eddd}*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 70% 0,#352741,transparent 60%),#10121c;font:16px/1.45 'Segoe UI',sans-serif;min-height:100vh}#mine{max-width:1080px;margin:auto;padding:clamp(15px,4vw,54px)}header,.trackbar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:italic 900 clamp(48px,8vw,96px)/.98 Georgia,serif;letter-spacing:-.07em;margin:0}header p{color:#dbbfaa;margin:8px 0 20px}#readout,.trackbar,summary{font:700 13px/1.5 Consolas,monospace}.track{overflow:hidden;border:1px solid #555168;border-radius:16px;background:#1b1d2e;box-shadow:0 22px 54px #07091670}.trackbar{padding:12px 20px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}#arena{display:block;width:100%;height:auto}#panel{margin-top:18px;padding:clamp(14px,3vw,28px);background:#1c2030;border:1px solid var(--line);border-radius:14px}select,button{font:inherit;color:inherit;background:#292f43;border:1px solid #52586d;border-radius:8px;padding:9px 14px}button,select,summary{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8ddbd9}button[aria-pressed=true]{background:#584335}.controls{justify-content:flex-start}.controls button,#saveRace{font-weight:700}#launch,#saveRace{background:var(--gold);color:#21191a;border-color:var(--gold)}#ticket,#record{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:8px}label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0}#brief{color:#e3d3ba}#record table{width:100%;text-align:left;font-variant-numeric:tabular-nums;margin:12px 0}#record td{border-top:1px solid var(--line)}#walletDock{position:fixed;top:16px;right:16px;z-index:5;max-width:min(370px,calc(100vw - 32px));background:#232839;border:1px solid var(--gold);border-radius:12px;padding:16px;box-shadow:0 10px 32px #0008;overflow-wrap:anywhere}#walletDock button{float:right;margin-left:12px}#saveStatus{margin-bottom:0}[hidden]{display:none!important}@media(max-width:600px){#mine{padding:12px}.trackbar{padding:8px}.controls{gap:6px}select,button{padding:8px}#panel{padding:12px}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Brown and White are racing. Get to the finish line first!</p></div></header><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Brown and White horses racing through Crystal Pass"></canvas></div><section id="panel"><label>How do you want to play? <select id="mode"><option value="miner">Ride Brown</option><option value="fan">Watch the horses</option></select></label><section id="ticket" hidden><strong>Pick a horse to cheer for</strong><p>Choose Brown or White, then press Watch the race.</p><label>Cheer for <select id="side"><option>Brown</option><option>White</option></select></label><details><summary>Play with pretend points (optional)</summary><label>Points to play <select id="amount"><option value="5">5 points</option><option value="10">10 points</option><option value="0" selected>0 points</option></select></label><small>If your horse wins, you share the points. A tie gives your points back. Your points: <output id="credits"></output></small></details></section><p id="brief" role="status">Press Start race. Brown runs on her own.</p><div class="controls"><button id="launch">Start race</button><button id="throttle" disabled aria-pressed="false">Run faster</button><button id="boost" disabled>Speed burst × 1</button><button id="scan" hidden>Look for a crystal</button><button id="extract" hidden>Get crystal (stop for 1 second)</button><span id="junction" hidden><button id="cut">Short, rocky path</button><button id="bend">Long, smooth path</button></span></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Official race times (seconds, played at 2× speed)</caption><thead><tr><th>Horse</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Save result with wallet (optional)</button></details></section><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">×</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
 (()=>{
 const raceSpeed = 2;
 const get=id=>document.getElementById(id);
 const canvas=get('arena'),ctx=canvas.getContext('2d');
-let phase='idle',red=0,blue=0,clock=0,heat=0,hot=false,high=false,burst=0,used=false,route='',last=0,profile=0;
+let phase='idle',brown=0,white=0,clock=0,heat=0,hot=false,high=false,burst=0,used=false,route='',last=0,profile=0;
 const rockColors=['#463e41','#504244','#5a4943','#3e383d','#635047'];
 let watching=false, wager=0, backed='', balance=5000;
 try {
@@ -16,7 +16,7 @@ function syncMode(){
   get('ticket').hidden=!watching;
   get('throttle').hidden=get('boost').hidden=watching;
   get('launch').textContent=watching?'Watch the race':'Start race';
-  get('brief').textContent=watching?'Pick your favorite horse. You can watch for free.':'Press Start race. Red runs on her own. You choose when to speed up.';
+  get('brief').textContent=watching?'Pick your favorite horse. You can watch for free.':'Press Start race. Brown runs on her own. You choose when to speed up.';
   showBalance();
 }
 get('mode').onchange=syncMode;
@@ -29,7 +29,7 @@ function settle(winner){
   showBalance();
   get('brief').textContent+=(wager?' You used '+wager/100+' points on '+backed+' and got '+(returned/100).toFixed(2)+' back.':'');
 }
-function material(){return route==='cut'&&red>=35&&red<72?'granite':'shale'}
+function material(){return route==='cut'&&brown>=35&&brown<72?'granite':'shale'}
 function yAt(p,lane){return lane+Math.sin(p*.08)*5+(lane===128&&route==='bend'&&p>35&&p<88?24*Math.sin(Math.PI*(p-35)/53):0)}
 let pocketAt=57, scanned=false, extracted=false, extracting=0, spare=0;
 function drawPocket(){
@@ -65,7 +65,7 @@ function paintEffects(){
     }
   }
   ctx.globalAlpha=1;
-  for(const [distance,lane,colour] of [[red,128,'#ff946f'],[blue,237,'#77f0e2']]){
+  for(const [distance,lane,colour] of [[brown,128,'#ff946f'],[white,237,'#77f0e2']]){
     const crack=Math.min(1,Math.max(0,(distance-94)/6));
     if(!crack)continue;
     const y=yAt(100,lane);
@@ -115,20 +115,20 @@ function loadHorseSheet(name, source) {
 }
 loadHorseSheet('gallop', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAABCCAYAAABuHBCVAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOxAAADsQBlSsOGwAAAAd0SU1FB+MDGxIZMUnAt/4AAAAXdEVYdFNvZnR3YXJlAEdMRFBORyB2ZXIgMy40cYWk4QAAAAh0cE5HR0xEMwAAAABKgCkfAAAABmJLR0QA/wD/AP+gvaeTAAAHwElEQVR4Xu3cv44jRRDH8V1ERIjQiYCUkD8xMQ8A2UXwAjwOLwDRZfAAxMT8CS8lQAgREiEdW17XXl2pe7p7Zqp7pv39SNau93Zt98/VVTO2dfevHtwBABDkretXAABCMGgAAKEYNACAUAwaAEAoBg0AIBSDBgAQikEDAAjFoAEAhGLQAABCMWgAAKEYNACAUAwaAEAoBg0AIBSDBgAQikEDAAjFoAEAhGLQAABCMWgAAKEYNACAUAwaAEAoBg0AIBSDBgAQikEDAAjFoAEAhGLQAABCHWrQ/Pj1x5cLAOBNZ+6PwweNBHd/f/8U4Jff/375ijZnLkIAabP0x/tXD67fd+Wbog1QHpKEO+ihnYZkKLn98NVHl+vyvWZGfutpbX7x3W+Xr0Bvpf54NkPOaHyIHk2yTDOUISNFqIUo2ZFfO8lTctNc7caWn6OdZKl5kmE9zSxHszxTpt3PaEoh+sktYdI035TL0GanNDtyTPNZLmWIMslTMrRn2YIM67T2x7PoOmhsiBqYFqSVClOn960XbKkQlc1Q2NwYOo9SWdrc9GzRsvVIhq/5LH1uFhmmbe2PR86y20tnNQ3yp5f/XL7acCVADdGGeuuk2Pxm1vyEL1DNUbPUn92qXD1Kbja7XI4tGcp92ctsataU29N6vYQMy/1Rr5eMyLHLGU3tgiTIzz9893rtUerIaOkh+/ua6Q1du7bUEU8qP9GaobjlHHO21qI3Q6alNUpmPlufIxkur1H5/d1Sj6NzDB80NSHqpE41ScsGax92zX2cvSBLa8wNmZRcjmJ0QUbz69Msaga2p3/bmqGVy9MfmQZv01XsOlM51pK/jcjQyh3pj861Zp2t/dGuae8c1+oyaCSAVAHWBriXMzfJpYKRHL/9+Y+motrirDnW5tMytPdg86x56WN0cxQ+y9Sg6ZljqiZrsvR6Z3uk/ihacmzJKnzQyIP0IWqA0hzViCbpAzzCBk4pFePoHL0jNsuaXEZsbKFNusXIWq2tsZ6DZk2G3ohMj9ofa/awqskt/MMA+iAkPL1IgDbEnvQJSwUpP2sJeDTNcgTNymZmvy+p/b095ZrR6LpMHUCUjMhP1A5sufQc2GsytEYN7iP2x9baqvn9rh9vXtJrYouao5+DxHIhT6TdSFKMIlWMR8uxpFfOPkNxlByFP0Os3ey961Rykec91dh9niMzrMnvSHu8Rq88Jcfa+rOW8jzMf6q59FLMCGuCjqJPYM0RT88cWzeq/L6/9KL3pRkeKccUn5M+fq93naaGTC7PvTKU237x61/Xa3VS+fnLrWnJsZRVa36HOaMRWye2BPn3v//dPf/k2fUnaakNkNuwB4qn2pFyPGN+qleOuvlf/PLn5Wstzbp3xpKLrE3lhrXaI8fSy3CjDwx6OGqOds/navEwZzRbaeGXNrV4/un71+9ek4DO3BT3sleOt56nbcRRRmUszUjPXkpDZivJUYY1tg3TyBxravBQg6b19NjbI0gfWu+XJvaw9eiOjf1oj6Pk9955u7quU4N7BnvkWDJrdik9DmJalYbNYQZNr0LRTb90f/5I8WzDxp9ibx3gKTU5osw/N5Inmba5pVqUoS0vf0UMm8gDgkMMmlKBlBrl2tBL91tzSnh0kp0cVdfQHFuOwsWtNcbWemzNU8yW6ZomtrYeZ5ari6Ue2CvHpX45fNDY4Pz7AhKQBJNqlPJvelGlINeE7M9ujkzOZHJvGPqsVCpH5LXUY42a98Jm4YdNKqs1OWqGrR+mOBvtlb6PSVb+Tf7WHKNf3hz+qbOn8B6KxDdJWfw3n31wvVYn9ymf3JCZoThzw0XXLGvcK0cxc5YpNt/coFmib5jnnicht6v52YOv2TKVtdm6qm2EkuFSfiK6WY5m60JIHeqAacnRPwciOruhZzR2yHi68NZPtuQ25qxNMMcOGbEmx9xAyfEbYUaSiwzh2g9M2MyXNrNs/FIjPbun/d5YV2r2QbLE7q3L3tzYzy4HNuZ5iK69YYOmtSlpo8w1y6V/0wJNPTlnb46+QGStSxvS5pjKy/48N2z2KPQZyLDJZZn6mSg9P8LmO+PwtrUjR+S5rIT/t5r8Zmazs7nk8lM+R5F7xSLCsJfOno5uXMOyjXNtQZVuw29e/xjORNdq15nLdi29PS3MUqZnzjNlKWOxdb2pgwWx9/M4ml/P1r0ut9f7JaBRcrXQmqGtW5tddG5DzmiWNpBdsN+Ae5ll4/YieV0u17Ob1PMya6ZRNWj5Ta73qbnPRvf/Hnt97ctwZ2UHhfAZ2kuODBh70OjrL8IhPt7spcKr1fK7Z6dr7VEowg6bFG2Kshn8hpjN3gPAb/gZ69hmpjWy9n0CrS+5zV71P9JSvfnayfF7smduQwaNhFbaqHuEsHQbpfs/K7sBR5gpV9v4em3Knpt/BF8fct2uWTKfccjuQbJa2l+So73klP49wqH+U82tWhuDnfCzNMjoQSO3L6fdvQt1hFI9zVg/I20Z7Pq3t1CXa4yu1UO+dLZVbbHRHJBT0/Son31Jznpptfbvbs2omp3mjGbtEU30GcBMbvFsZmmt1A5QZ8ozGsS5tU/5ANhuqvdoAADHwxkNACAUgwYAEIpBAwAIxaABAIRi0AAAQjFoAAChGDQAgFAMGgBAoLu7/wFBFPjcM8yMdgAAAABJRU5ErkJggg==');
 loadHorseSheet('idle', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAj4AAABCCAIAAADYL0toAAAAB3RJTUUH4wMbEig49kEI6AAAABd0RVh0U29mdHdhcmUAR0xEUE5HIHZlciAzLjRxhaThAAAACHRwTkdHTEQzAAAAAEqAKR8AAAAEZ0FNQQAAsY8L/GEFAAAABmJLR0QA/wD/AP+gvaeTAAAEkElEQVR4nO3aQa7bVBQG4DzEqGMkBl0DYtxdwIgZG2BVZcSsG2ATLUN2gBBDRkiXgJ+sNIn97Lx77Xt8vk8ZRKqd+M+fo1OnPRUACOW09wUAwDpWFwDBWF0ABGN1ARCM1QVAMFYXAMFYXQAEY3UBEIzVBUAwVhcAwVhdAARjdQEQjNUFQDBWFwDBWF0ABGN1ARCM1QVAMFYXAMFYXQAEY3UBEIzVBUAwVhcAwVhdAARjdQEQjNUFQDDNV9eHH79p/RYdypk6p5xdS82+2q6uc9MJy86ZuqQc7JxdS51Kn6lbra5z2tPpNJR9fvLfO52O/+NkztSDcbCTRM7ZtdR5Ug+6nesmVzOkHWoePb9fZ/krypm63BvswYFT5+xa6jypS/dzXf8ixqZnKj+enKnLxGAfO3XOrqXOk7pEmOvK13Hb9Hzr/XwQr5EzdZke7AOnztm11HlSlyBz3WR1jTmHx0/v3k7t8OeLCF555tQLZ/tgqXN2LXWe1P3Pdc33u13Rt2XPhJ96teFR8Trrypm6LBjs46XO2bXUeVKXOHNdbXVNrejbzHc/ghdfp8/Kc6Yuawb7MKlzdi11ntQl1Fy3XV3nwFN/9PCj1gVXIfWqwT5e6pxdS50n9Yde57rO6pppeuaA6H3nTF02HOx+UufsWuo8qUu0ua62ui7vLq+aLrWTz//Aupm0qae+3zMHHCB1zq6lzpM61lzX+byufhW9aro0WNo99J0z9caD3UnqnF1LnSd1uLmu+W9dd2u+PKDio/z/Deuh72yptx/s0kHqkrLrIvX0AQdLHW6ut/uk1gY7f3Y/fPv1kti732vPOGTq6oO9PPWGKVc7ZNcvkvowqWPNdaera/gEZzI/X30Hfc+rnrr/yKV26tPn9g43SdfmWtebzfUXp6189/7TquP//PufRleypeqpLyt/enp65Jra0/USuo5L10s07Xq71dVat32zyvc//3Z+jM/VmpwvwCFVqLX2PeULLu8Zp34GHe40p34nvXrBHbMsVzd1iMjlFan7+bo+QNfmWtfzqavM9ZcLN1x1v3z846s3n737r7//tdfFbKZu6nLze3GfaqWOkneg64G5Xitb14/l3fkHw3PU8bHvlWzpNanj/n6yPPXU38vaXFdbut77Wraj61UnjvdPD75xjTvIFa7ulMf7yruP8wFX95t3X3OvLMvVSr1jcQ9o0XX/dF3Mta7bz/XOq2t0G3h0mfzua/bfepXU/ce80qLr/un6krnWdWkz11t/XmOGB04Z/lXw9oD+i2+Run9Srz1F6kvmuk+dpI60us5PEn7Fp1L3T+q1p0h9yVz3qZPUAVbXeNbMV7zS1bXSInX/pF57ltSXzHWfOkm92+p6YGkPTyL2LfXas4rUoUi99qwi9etsurrGi9499paklnrJiVK3ur42pM64usYYC88aDw5dttRLzpJa6hCk3jf1bqtr+dUfqWypXzxLaqlDkHrf1DFW13hwqrKlljoEqaVeeNbaE2f0/n94AOCK1QVAMFYXAMFYXQAEY3UBEIzVBUAwVhcAwVhdAARjdQEQzL9goDVEs2EKTwAAAABJRU5ErkJggg==');
-function horse(x, y, progress, blueHorse) {
+function horse(x, y, progress, whiteHorse) {
   const running = ['run','finishing'].includes(phase);
   const sheet = horseSheets[running ? 'gallop' : 'idle'] || horseSheets.gallop;
   if (!sheet) return;
   const time = running ? clock : performance.now()/1000;
   const frames = sheet.width / 82;
-  const frame = quietMotion ? 0 : Math.floor(time * (running ? 10 : 4) + (blueHorse ? 2 : 0)) % frames;
+  const frame = quietMotion ? 0 : Math.floor(time * (running ? 10 : 4) + (whiteHorse ? 2 : 0)) % frames;
   ctx.save();
   ctx.translate(x,y+14);
   ctx.fillStyle='#17142070';
   ctx.beginPath();ctx.ellipse(0,0,35,4,0,0,Math.PI*2);ctx.fill();
   ctx.scale(-1,1);
   ctx.imageSmoothingEnabled=false;
-  if(blueHorse)ctx.filter='grayscale(1) brightness(1.35)';
+  if(whiteHorse)ctx.filter='grayscale(1) brightness(1.35)';
   ctx.drawImage(sheet,frame*82,0,82,66,-61,-86,123,99);
   ctx.restore();
 }
@@ -143,21 +143,21 @@ function paint(){
     for(let x=0;x<=930;x+=step)ctx.lineTo(x,base-amp*(.5+.5*Math.sin(x*.018+step)*Math.cos(x*.039)));
     ctx.lineTo(930,330);ctx.fill();
   }
-  for(const [p,lane,color,label] of [[red,128,'#ff876c','RED'],[blue,237,'#78e1e8','BLUE']]){
+  for(const [p,lane,color,label] of [[brown,128,'#e6ad80','BROWN'],[white,237,'#f4f1ec','WHITE']]){
     ctx.fillStyle='#372f3c';ctx.fillRect(0,lane+13,900,29);
     ctx.fillStyle='#b38975';ctx.fillRect(0,lane+13,900,3);
     for(let x=8;x<900;x+=28){ctx.fillStyle='#69515a';ctx.fillRect(x,lane+24,12,2)}
     ctx.fillStyle=color;ctx.font='bold 15px monospace';ctx.fillText(label+'  '+Math.floor(p)+'%',16,lane-48);
-    horse(66+p*7.45,yAt(p,lane),p,label==='BLUE');
+    horse(66+p*7.45,yAt(p,lane),p,label==='WHITE');
   }
   for(let row=0;row<14;row++)for(let col=0;col<2;col++){ctx.fillStyle=(row+col)%2?'#353044':'#fae3c7';ctx.fillRect(829+col*7,102+row*11,7,11)}
   ctx.fillStyle='#ffdeb2';ctx.font='bold 13px monospace';ctx.fillText('FINISH',810,88);
   paintEffects();drawPocket();
-  get('readout').textContent=Math.floor(clock/raceSpeed)+'s · '+(watching?'Watching':(hot?'Red is resting':heat>65?'Red is getting tired':high?'Red is running fast':'Red is running steady'));
+  get('readout').textContent=Math.floor(clock/raceSpeed)+'s · '+(watching?'Watching':(hot?'Brown is resting':heat>65?'Brown is getting tired':high?'Brown is running fast':'Brown is running steady'));
 }
 function power(v){high=v;get('throttle').textContent=v?'Slow down':'Run faster';get('throttle').setAttribute('aria-pressed',String(v))}
 function controls(){
-const nearby=phase==='run'&&!watching&&red>=pocketAt-16&&red<pocketAt+4&&!extracted;
+const nearby=phase==='run'&&!watching&&brown>=pocketAt-16&&brown<pocketAt+4&&!extracted;
 get('scan').hidden=!nearby||scanned||!!echo;
 get('extract').hidden=!nearby||!scanned||extracting>0;
 get('throttle').disabled=phase!=='run'||hot||extracting>0;get('boost').disabled=phase!=='run'||(used&&!spare)||hot||extracting>0;get('junction').hidden=phase!=='fork'}
@@ -166,8 +166,8 @@ let finalStretch;
 function finishFrame(now){
   const elapsed=Math.min(finalStretch.duration,(now-finalStretch.start)*raceSpeed/1000);
   const progress=elapsed/finalStretch.duration;
-  red=finalStretch.red+finalStretch.redGain*progress;
-  blue=finalStretch.blue+finalStretch.blueGain*progress;
+  brown=finalStretch.brown+finalStretch.brownGain*progress;
+  white=finalStretch.white+finalStretch.whiteGain*progress;
   clock=finalStretch.clock+elapsed;
   paint();
   if(progress<1){
@@ -177,14 +177,14 @@ function finishFrame(now){
     return;
   }
   phase='done';
-  const winner=Math.abs(red-blue)<.0001?'tie':red>blue?'Red':'Blue';
+  const winner=Math.abs(brown-white)<.0001?'tie':brown>white?'Brown':'White';
   get('brief').textContent=winner==='tie'?'It’s a tie! Both horses finished together.':winner+' wins!';
   get('launch').disabled=false;
   get('launch').textContent='Race again';
   settle(winner);
   breakthrough();
 }
-let redPlan,bluePlan,spectatorElapsed;
+let brownPlan,whitePlan,spectatorElapsed;
 function splits(plan){
   const sectors=[];
   for(let i=0;i<3;i++){
@@ -202,7 +202,7 @@ function coursePosition(sectors,elapsed){
   return 100;
 }
 let recordingCleanup;
-function enableRecording(redId, blueId) {
+function enableRecording(brownId, whiteId) {
   const button = get('saveRace');
   const status = get('saveStatus');
   // Start the read-only account lookup while the player reads the result.
@@ -245,7 +245,7 @@ function enableRecording(redId, blueId) {
         messages: [{type:'/vm.m_call', value:{
           caller:account.data.address,
           pkg_path:'gno.land/r/g1y9ta807kpnks25eddvjzfpd9jlycgty0xxj99p/raceresults',
-          func:'Record', args:[String(redId), String(blueId)], send:''
+          func:'Record', args:[String(brownId), String(whiteId)], send:''
         }}], networkInfo:{chainId:'onyx-1',rpcUrl:'https://rpc.onyx.testnets.gno.land'}, memo:'Shaft Race spectator result'
       });
       if (response?.status !== 'success') throw response;
@@ -259,11 +259,11 @@ function enableRecording(redId, blueId) {
     }
   };
 }
-function showRecord(redId,blueId){
+function showRecord(brownId,whiteId){
   const rows=get('times');
   rows.replaceChildren();
   const totals=[];
-  for(const [crew,id] of [['Red',redId],['Blue',blueId]]){
+  for(const [crew,id] of [['Brown',brownId],['White',whiteId]]){
     const sectors=splits(id);
     const total=sectors.reduce((sum,value)=>sum+value,0);
     totals.push(total);
@@ -276,29 +276,29 @@ function showRecord(redId,blueId){
     rows.append(row);
   }
   const gap=totals[1]-totals[0];
-  get('margin').textContent=gap===0?'Both horses finished together.':(gap>0?'Red':'Blue')+' finished '+Math.abs(gap)/1000+' seconds earlier.';
-  enableRecording(redId,blueId);
+  get('margin').textContent=gap===0?'Both horses finished together.':(gap>0?'Brown':'White')+' finished '+Math.abs(gap)/1000+' seconds earlier.';
+  enableRecording(brownId,whiteId);
   get('record').hidden=false;
   get('record').open=true;
 }
 function spectatorFrame(now){
-  const r=splits(redPlan), b=splits(bluePlan);
+  const r=splits(brownPlan), b=splits(whitePlan);
   const total=xs=>xs.reduce((a,v)=>a+v,0);
   const finish=Math.min(total(r),total(b));
   spectatorElapsed=Math.min(finish,spectatorElapsed+raceSpeed*Math.min(120,now-last));
   last=now; clock=spectatorElapsed/1000;
-  red=coursePosition(r,spectatorElapsed); blue=coursePosition(b,spectatorElapsed);
+  brown=coursePosition(r,spectatorElapsed); white=coursePosition(b,spectatorElapsed);
   paint();
-  get('readout').textContent=(clock/raceSpeed).toFixed(1)+'s · Red '+Math.floor(red)+'% · Blue '+Math.floor(blue)+'%';
+  get('readout').textContent=(clock/raceSpeed).toFixed(1)+'s · Brown '+Math.floor(brown)+'% · White '+Math.floor(white)+'%';
   if(spectatorElapsed<finish){
     if(finish-spectatorElapsed<=4000)get('brief').textContent='Final stretch · '+Math.ceil((finish-spectatorElapsed)/(1000*raceSpeed))+'s to the finish';
     requestAnimationFrame(spectatorFrame);
     return;
   }
-  const winner=total(r)===total(b)?'tie':total(r)<total(b)?'Red':'Blue';
+  const winner=total(r)===total(b)?'tie':total(r)<total(b)?'Brown':'White';
   phase='done';get('launch').disabled=false;get('launch').textContent='Race again';
-  get('brief').textContent=(winner==='tie'?'It’s a tie!':winner+' wins!')+' Official times: Red '+(total(r)/1000)+' seconds. Blue: '+(total(b)/1000)+' seconds.';
-  showRecord(redPlan,bluePlan);
+  get('brief').textContent=(winner==='tie'?'It’s a tie!':winner+' wins!')+' Official times: Brown '+(total(r)/1000)+' seconds. White: '+(total(b)/1000)+' seconds.';
+  showRecord(brownPlan,whitePlan);
   settle(winner);
   breakthrough();
 }
@@ -307,7 +307,7 @@ if(phase!=='run')return;
 const dt=raceSpeed*Math.min((now-last)/1000,.12);last=now;clock+=dt;
 
 const speed=material()==='granite'?1.75:2.35;
-let rp=dt*speed*(high?1.42:1)*(burst>0?2:1)*(hot?.45:1)*(route==='bend'&&red>=35&&red<88?.8:1);
+let rp=dt*speed*(high?1.42:1)*(burst>0?2:1)*(hot?.45:1)*(route==='bend'&&brown>=35&&brown<88?.8:1);
 let bp=dt*(2.24+profile+.23*Math.sin(clock*.26));
 if(extracting>0){
   rp=0;
@@ -315,24 +315,24 @@ if(extracting>0){
   if(extracting===0){
     extracted=true;spare=1;
     get('boost').textContent='Speed burst × '+(used?1:2);
-    get('brief').textContent='You got the crystal! Red has one more speed burst.';
+    get('brief').textContent='You got the crystal! Brown has one more speed burst.';
   }
 }
-const fraction=Math.min(1,(100-red)/rp || 1,(100-blue)/bp || 1);
-red=Math.min(100,red+rp*fraction);blue=Math.min(100,blue+bp*fraction);burst=Math.max(0,burst-dt);
+const fraction=Math.min(1,(100-brown)/rp || 1,(100-white)/bp || 1);
+brown=Math.min(100,brown+rp*fraction);white=Math.min(100,white+bp*fraction);burst=Math.max(0,burst-dt);
 heat=Math.min(100,Math.max(0,heat+dt*(high?8:-6)));
-if(heat>=100&&!hot){hot=true;power(false);get('brief').textContent='Red is tired and will slow down to rest.'}
-if(hot&&heat<=45){hot=false;get('brief').textContent='Red is ready to run faster again.'}
-if(Math.max(red,blue)>=94 && dt>0){
-  const remaining=Math.min((100-red)/(rp/dt),(100-blue)/(bp/dt));
-  finalStretch={start:now,clock,red,blue,duration:Math.max(3,remaining),redGain:rp/dt*remaining,blueGain:bp/dt*remaining};
+if(heat>=100&&!hot){hot=true;power(false);get('brief').textContent='Brown is tired and will slow down to rest.'}
+if(hot&&heat<=45){hot=false;get('brief').textContent='Brown is ready to run faster again.'}
+if(Math.max(brown,white)>=94 && dt>0){
+  const remaining=Math.min((100-brown)/(rp/dt),(100-white)/(bp/dt));
+  finalStretch={start:now,clock,brown,white,duration:Math.max(3,remaining),brownGain:rp/dt*remaining,whiteGain:bp/dt*remaining};
   phase='finishing';
   controls();
   finishFrame(now);
   return;
 }
 
-else if(!route&&red>=35){phase='fork';get('brief').textContent='Pick a path to keep racing. The short path has rocks that slow Red down. The smooth path goes the long way around.'}
+else if(!route&&brown>=35){phase='fork';get('brief').textContent='Pick a path to keep racing. The short path has rocks that slow Brown down. The smooth path goes the long way around.'}
 paint();controls();if(phase==='run')requestAnimationFrame(frame);
 }
 get('launch').onclick=()=>{
@@ -346,17 +346,17 @@ get('launch').onclick=()=>{
   balance-=wager;
   showBalance();
   for(const id of ['mode','side','amount'])get(id).disabled=true;
-  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); red=blue=heat=clock=burst=0;used=hot=false;power(false);route='';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Speed burst × 1';get('brief').textContent=watching?'Here they go! Watch for your horse.':'Press Run faster to speed up. Press Slow down when Red gets tired.';controls();
-  if(watching){redPlan=Math.floor(Math.random()*64);bluePlan=Math.floor(Math.random()*64);spectatorElapsed=0;requestAnimationFrame(spectatorFrame)}else requestAnimationFrame(frame)};
+  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); brown=white=heat=clock=burst=0;used=hot=false;power(false);route='';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Speed burst × 1';get('brief').textContent=watching?'Here they go! Watch for your horse.':'Press Run faster to speed up. Press Slow down when Brown gets tired.';controls();
+  if(watching){brownPlan=Math.floor(Math.random()*64);whitePlan=Math.floor(Math.random()*64);spectatorElapsed=0;requestAnimationFrame(spectatorFrame)}else requestAnimationFrame(frame)};
 get('throttle').onclick=()=>power(!high);
-get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Speed burst × 1':'Burst used';get('brief').textContent='Red runs twice as fast for two seconds!';controls()};
+get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Speed burst × 1':'Burst used';get('brief').textContent='Brown runs twice as fast for two seconds!';controls()};
 get('scan').onclick=()=>{
-  const x=66+red*7.45,y=yAt(red,128);
-  echo={start:clock,x,y,range:Math.hypot((pocketAt-red)*7.45,yAt(pocketAt,128)-22-y)};
+  const x=66+brown*7.45,y=yAt(brown,128);
+  echo={start:clock,x,y,range:Math.hypot((pocketAt-brown)*7.45,yAt(pocketAt,128)-22-y)};
   get('brief').textContent='Looking for a crystal…';controls();paint();
 };
-get('extract').onclick=()=>{extracting=2;power(false);get('brief').textContent='Red is picking up the crystal. Blue is still running!';controls()};
-for(const id of ['cut','bend'])get(id).onclick=()=>{route=id;phase='run';last=performance.now();get('brief').textContent=id==='cut'?'Red takes the short, rocky path.':'Red takes the long, smooth path.';controls();requestAnimationFrame(frame)};
+get('extract').onclick=()=>{extracting=2;power(false);get('brief').textContent='Brown is picking up the crystal. White is still running!';controls()};
+for(const id of ['cut','bend'])get(id).onclick=()=>{route=id;phase='run';last=performance.now();get('brief').textContent=id==='cut'?'Brown takes the short, rocky path.':'Brown takes the long, smooth path.';controls();requestAnimationFrame(frame)};
 get('dismissWallet').onclick=()=>{get('walletDock').hidden=true};
 syncMode();paint();
 })();

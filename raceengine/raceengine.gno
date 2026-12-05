@@ -23,13 +23,13 @@ func FinishMillis(plan int) int {
 	return total
 }
 
-func Winner(red, blue int) string {
-	r, b := FinishMillis(red), FinishMillis(blue)
+func Winner(brown, white int) string {
+	r, b := FinishMillis(brown), FinishMillis(white)
 	if r < b {
-		return "Red"
+		return "Brown"
 	}
 	if b < r {
-		return "Blue"
+		return "White"
 	}
 	return "tie"
 }
