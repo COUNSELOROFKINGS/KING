@@ -201,10 +201,23 @@ function coursePosition(sectors,elapsed){
   }
   return 100;
 }
+let recordingCleanup;
 function enableRecording(redId, blueId) {
   const button = get('saveRace');
   const status = get('saveStatus');
-  button.disabled = false;
+  // Start the read-only account lookup while the player reads the result.
+  // Connection and transaction prompts still require an explicit click.
+  const provider = window.adena;
+  const readAccount = async wallet => {
+    try { return await wallet.GetAccount(); } catch { return null; }
+  };
+  let prepared = provider && readAccount(provider);
+  const preparedAt = performance.now();
+  const invalidate = () => { prepared = null; };
+  if (recordingCleanup) recordingCleanup();
+  window.addEventListener('blur', invalidate, {once:true});
+  recordingCleanup = () => window.removeEventListener('blur', invalidate);
+    button.disabled = false;
   status.textContent = '';
   button.onclick = async () => {
     if (button.disabled) return;
@@ -216,8 +229,9 @@ function enableRecording(redId, blueId) {
       const wallet = window.adena;
       if (!wallet) throw Error('Open the game in Brave with Adena enabled.');
       status.textContent = 'Checking your Onyx account…';
-      let account;
-      try { account = await wallet.GetAccount(); } catch { /* Connection may be needed. */ }
+      const lookup = prepared && provider === wallet && performance.now() - preparedAt < 15000 ? prepared : null;
+      prepared = null;
+      let account = await (lookup || readAccount(wallet));
       if (account?.status !== 'success') {
         let connection;
         try { connection = await wallet.AddEstablish('Shaft Race'); } catch (error) { connection = error; }
@@ -232,7 +246,7 @@ function enableRecording(redId, blueId) {
           caller:account.data.address,
           pkg_path:'gno.land/r/g1y9ta807kpnks25eddvjzfpd9jlycgty0xxj99p/raceresults',
           func:'Record', args:[String(redId), String(blueId)], send:''
-        }}], memo:'Shaft Race spectator result'
+        }}], networkInfo:{chainId:'onyx-1',rpcUrl:'https://rpc.onyx.testnets.gno.land'}, memo:'Shaft Race spectator result'
       });
       if (response?.status !== 'success') throw response;
       submitted = true;
