@@ -7,6 +7,11 @@ const boardFile = process.env.SHAFT_BOARD_FILE || path.join(__dirname,'shaft-sco
 let scores = fs.existsSync(boardFile) ? JSON.parse(fs.readFileSync(boardFile,'utf8')) : [];
 function scoreRace(room) {
   if (!room.result || room.scored) return;
+  const replay = replayMatch(room.moves);
+  if(replay.result!==room.result || sides.some(side=>{
+    const live=room.horses[side].finish, recorded=replay.horses[side].finish;
+    return live===null ? recorded!==null : recorded===null || Math.round(live-room.start)!==Math.round(recorded-replay.start);
+  })) throw Error('Replay does not match live finish');
   const entries = sides.filter(side=>room.horses[side].finish!==null).map(side=>({
     rider:room.names[side] || (side+' rider'), horse:side,
     ms:Math.round(room.horses[side].finish-room.start), race:room.id
@@ -18,7 +23,7 @@ function scoreRace(room) {
   room.scored=true;
 }
 const sides = ['Brown','White'];
-const now = () => performance.now();
+const now = () => Math.floor(performance.now());
 function horse() {
   return {position:0, bursts:1, sprintUntil:0, miningUntil:0, mined:false, finish:null};
 }
@@ -41,6 +46,27 @@ function advance(room, time) {
       room.result = b.finish === w.finish ? 'Tie' : w.finish === null || (b.finish !== null && b.finish < w.finish) ? 'Brown' : 'White';
   }
 }
+function applyMove(room,time,side,action) {
+    const h=room.horses[side];
+    if(!room.start || time<room.start || room.result || time<h.miningUntil) return false;
+    if(action==='burst' && h.bursts>0 && time>=h.sprintUntil){h.bursts--;h.sprintUntil=time+2000;}
+    else if(action==='mine' && !h.mined && h.position>=25 && h.position<=55){h.mined=true;h.miningUntil=time+1000;h.bursts++;}
+    else return false;
+    return true;
+}
+function replayMatch(moves) {
+  // Use a fixed nonzero origin because zero denotes a waiting room.
+  const race={start:1,tick:1,horses:{Brown:horse(),White:horse()},result:null};
+  let previous=0;
+  for(const {ms,side,action} of moves){
+    if(!Number.isInteger(ms)||ms<previous||ms>60000||!sides.includes(side))throw Error('Invalid move log');
+    advance(race,1+ms);
+    if(!applyMove(race,1+ms,side,action))throw Error('Illegal replay move');
+    previous=ms;
+  }
+  advance(race,60001);
+  return race;
+}
 function reply(res, code, body) {
   res.writeHead(code, {'Content-Type':'application/json','Cache-Control':'no-store'});
   res.end(JSON.stringify(body));
@@ -57,7 +83,7 @@ const server = http.createServer((req,res) => {
   if(req.method==='POST' && url.pathname==='/rooms'){
     if(rooms.size>=500) return reply(res,503,{error:'All rooms are busy.'});
     const id=randomUUID(), token=randomUUID();
-    rooms.set(id,{id,names:{},created:time, keys:{Brown:token}, ready:{}, horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null});
+    rooms.set(id,{id,moves:[],names:{},created:time, keys:{Brown:token}, ready:{}, horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null});
     return reply(res,201,{id,token,side:'Brown'});
   }
   const match=url.pathname.match(/^\/rooms\/([a-f0-9-]+)\/(join|state|ready|burst|mine)$/);
@@ -78,13 +104,10 @@ const server = http.createServer((req,res) => {
     room.ready[side]=true;
     if(!room.start && sides.every(s=>room.ready[s])) room.tick=room.start=time+3000;
   }else if(['burst','mine'].includes(action) && req.method==='POST'){
-    const h=room.horses[side];
-    if(!room.start || time<room.start || room.result || time<h.miningUntil) return reply(res,409,{error:'That move is unavailable.'});
-    if(action==='burst' && h.bursts>0 && time>=h.sprintUntil){h.bursts--;h.sprintUntil=time+2000;}
-    else if(action==='mine' && !h.mined && h.position>=25 && h.position<=55){h.mined=true;h.miningUntil=time+1000;h.bursts++;}
-    else return reply(res,409,{error:'That move is unavailable.'});
+    if(!applyMove(room,time,side,action)) return reply(res,409,{error:'That move is unavailable.'});
+    room.moves.push({ms:time-room.start,side,action});
   }else if(action!=='state'||req.method!=='GET') return reply(res,405,{error:'Unsupported request.'});
-  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,time});
+  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,replay:room.result?{version:1,moves:room.moves}:undefined,time});
 });
 setInterval(()=>{for(const [id,r] of rooms)if(now()-r.created>30*60*1000)rooms.delete(id);},60000).unref();
 server.listen(Number(process.env.PORT || 18464),process.env.HOST || '127.0.0.1');
