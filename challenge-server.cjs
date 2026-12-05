@@ -1,0 +1,73 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const {randomUUID} = require('node:crypto');
+const rooms = new Map();
+const sides = ['Brown','White'];
+const now = () => performance.now();
+function horse() {
+  return {position:0, bursts:1, sprintUntil:0, miningUntil:0, mined:false, finish:null};
+}
+function advance(room, time) {
+  if (!room.start || room.result) return;
+  // Integrate fixed steps so polling frequency cannot affect the outcome.
+  while (room.tick + 25 <= time && !room.result) {
+    room.tick += 25;
+    for (const side of sides) {
+      const h = room.horses[side];
+      if (room.tick < h.miningUntil || h.finish !== null) continue;
+      const rocky = h.position >= 55 && h.position < 75;
+      const speed = (rocky ? 3.8 : 5) + (room.tick < h.sprintUntil ? (rocky ? 6 : 4) : 0);
+      const before = h.position;
+      h.position = Math.min(100, before + speed * .025);
+      if (h.position === 100) h.finish = room.tick - 25 + (100-before)/speed*1000;
+    }
+    const {Brown:b, White:w} = room.horses;
+    if (b.finish !== null || w.finish !== null)
+      room.result = b.finish === w.finish ? 'Tie' : w.finish === null || (b.finish !== null && b.finish < w.finish) ? 'Brown' : 'White';
+  }
+}
+function reply(res, code, body) {
+  res.writeHead(code, {'Content-Type':'application/json','Cache-Control':'no-store'});
+  res.end(JSON.stringify(body));
+}
+const server = http.createServer((req,res) => {
+  const url = new URL(req.url,'http://localhost');
+  if (req.method === 'GET' && url.pathname === '/') {
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    return fs.createReadStream(path.join(__dirname,'Shaft-Race.html')).pipe(res);
+  }
+  if(req.headers.origin && req.headers.origin !== 'http://'+req.headers.host && req.headers.origin !== 'https://'+req.headers.host) return reply(res,403,{error:'Wrong origin.'});
+  const time=now();
+  if(req.method==='POST' && url.pathname==='/rooms'){
+    if(rooms.size>=500) return reply(res,503,{error:'All rooms are busy.'});
+    const id=randomUUID(), token=randomUUID();
+    rooms.set(id,{created:time, keys:{Brown:token}, ready:{}, horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null});
+    return reply(res,201,{id,token,side:'Brown'});
+  }
+  const match=url.pathname.match(/^\/rooms\/([a-f0-9-]+)\/(join|state|ready|burst|mine)$/);
+  const room=match && rooms.get(match[1]);
+  if(!room) return reply(res,404,{error:'This room has closed. Create another race.'});
+  const action=match[2];
+  if(action==='join' && req.method==='POST'){
+    if(room.keys.White) return reply(res,409,{error:'Both horses already have riders.'});
+    room.keys.White=randomUUID();
+    return reply(res,200,{id:match[1],token:room.keys.White,side:'White'});
+  }
+  const side=sides.find(s=>room.keys[s] && req.headers.authorization==='Bearer '+room.keys[s]);
+  if(!side) return reply(res,403,{error:'Join the room first.'});
+  advance(room,time);
+  if(action==='ready' && req.method==='POST'){
+    room.ready[side]=true;
+    if(!room.start && sides.every(s=>room.ready[s])) room.tick=room.start=time+3000;
+  }else if(['burst','mine'].includes(action) && req.method==='POST'){
+    const h=room.horses[side];
+    if(!room.start || time<room.start || room.result || time<h.miningUntil) return reply(res,409,{error:'That move is unavailable.'});
+    if(action==='burst' && h.bursts>0 && time>=h.sprintUntil){h.bursts--;h.sprintUntil=time+2000;}
+    else if(action==='mine' && !h.mined && h.position>=25 && h.position<=55){h.mined=true;h.miningUntil=time+1000;h.bursts++;}
+    else return reply(res,409,{error:'That move is unavailable.'});
+  }else if(action!=='state'||req.method!=='GET') return reply(res,405,{error:'Unsupported request.'});
+  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,time});
+});
+setInterval(()=>{for(const [id,r] of rooms)if(now()-r.created>30*60*1000)rooms.delete(id);},60000).unref();
+server.listen(Number(process.env.PORT || 18464),process.env.HOST || '127.0.0.1');
