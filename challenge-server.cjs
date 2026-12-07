@@ -72,6 +72,12 @@ function reply(res, code, body) {
   res.writeHead(code, {'Content-Type':'application/json','Cache-Control':'no-store'});
   res.end(JSON.stringify(body));
 }
+const social=require('./social.cjs');
+function makeRoom(id=randomUUID()){
+  const room={id,moves:[],names:{},created:now(),keys:{Brown:randomUUID()},ready:{},horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null};
+  rooms.set(id,room);
+  return room;
+}
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost');
   if (url.pathname === '/share-card.png' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -84,12 +90,12 @@ const server = http.createServer((req,res) => {
     return fs.createReadStream(path.join(__dirname,'Shaft-Race.html')).pipe(res);
   }
   if(req.headers.origin && req.headers.origin !== 'http://'+req.headers.host && req.headers.origin !== 'https://'+req.headers.host) return reply(res,403,{error:'Wrong origin.'});
+  if(url.pathname.startsWith('/social/'))return social(req,res,url,reply,rooms,makeRoom);
   const time=now();
   if(req.method==='POST' && url.pathname==='/rooms'){
     if(rooms.size>=500) return reply(res,503,{error:'All rooms are busy.'});
-    const id=randomUUID(), token=randomUUID();
-    rooms.set(id,{id,moves:[],names:{},created:time, keys:{Brown:token}, ready:{}, horses:{Brown:horse(),White:horse()},start:0,tick:0,result:null});
-    return reply(res,201,{id,token,side:'Brown'});
+    const room=makeRoom();
+    return reply(res,201,{id:room.id,token:room.keys.Brown,side:'Brown'});
   }
   const match=url.pathname.match(/^\/rooms\/([a-f0-9-]+)\/(join|state|ready|burst|mine)$/);
   const room=match && rooms.get(match[1]);
@@ -105,7 +111,7 @@ const server = http.createServer((req,res) => {
   advance(room,time);
   try {scoreRace(room);} catch {return reply(res,503,{error:'Saving the finish. Please try again.'});}
   if(action==='ready' && req.method==='POST'){
-    if (!room.ready[side]) room.names[side]=(url.searchParams.get('rider')||'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,20);
+    if (!room.named && !room.ready[side]) room.names[side]=(url.searchParams.get('rider')||'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,20);
     room.ready[side]=true;
     if(!room.start && sides.every(s=>room.ready[s])) room.tick=room.start=time+3000;
   }else if(['burst','mine'].includes(action) && req.method==='POST'){
