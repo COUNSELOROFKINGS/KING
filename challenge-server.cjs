@@ -107,7 +107,7 @@ const server = http.createServer((req,res) => {
     if(!applyMove(room,time,side,action)) return reply(res,409,{error:'That move is unavailable.'});
     room.moves.push({ms:time-room.start,side,action});
   }else if(action!=='state'||req.method!=='GET') return reply(res,405,{error:'Unsupported request.'});
-  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,replay:room.result?{version:1,moves:room.moves}:undefined,time});
+  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,winnerName:room.names[room.result] || undefined,replay:room.result?{version:1,moves:room.moves}:undefined,time});
 });
 setInterval(()=>{for(const [id,r] of rooms)if(now()-r.created>30*60*1000)rooms.delete(id);},60000).unref();
 server.listen(Number(process.env.PORT || 18464),process.env.HOST || '127.0.0.1');
