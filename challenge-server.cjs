@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
+const shareCard = Buffer.from(fs.readFileSync(path.join(__dirname, 'share-card.png.b64'), 'utf8'), 'base64');
 const rooms = new Map();
 const boardFile = process.env.SHAFT_BOARD_FILE || path.join(__dirname,'shaft-scores.json');
 let scores = fs.existsSync(boardFile) ? JSON.parse(fs.readFileSync(boardFile,'utf8')) : [];
@@ -73,6 +74,10 @@ function reply(res, code, body) {
 }
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost');
+  if (url.pathname === '/share-card.png' && (req.method === 'GET' || req.method === 'HEAD')) {
+    res.writeHead(200, {'Content-Type':'image/png', 'Content-Length':shareCard.length, 'Cache-Control':'public, max-age=86400'});
+    return res.end(req.method === 'HEAD' ? undefined : shareCard);
+  }
   if(req.method==='GET' && url.pathname==='/api/leaderboard') return reply(res,200,scores.map(({rider,horse,ms})=>({rider,horse,ms})));
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
