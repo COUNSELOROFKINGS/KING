@@ -6,7 +6,8 @@ const privateKey = () => process.env.SHAFT_PUBLISHER_KEY_HEX || '';
 const configured = () => Boolean(
   process.env.SHAFT_ONCHAIN_ENABLED === '1' &&
   /^gno\.land\/r\/g1[0-9a-z]{38}\/[a-z0-9_]+$/.test(realmPath()) &&
-  /^[0-9a-f]{64}$/i.test(privateKey())
+  /^[0-9a-f]{64}$/i.test(privateKey()) &&
+  /^g1[0-9a-z]{38}$/.test(process.env.SHAFT_PUBLISHER_ADDRESS || '')
 );
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
