@@ -169,7 +169,12 @@ const server = http.createServer(async (req,res) => {
   advance(room,time);
   try {
     await scoreRace(room);
-    if(room.result) await saveCompleted(room);
+    if(room.result){
+      const wasRecorded=!!room.recorded;
+      await saveCompleted(room);
+      // Start publication as soon as the immutable result is queued.
+      if(!wasRecorded && room.recorded)setImmediate(publishTick);
+    }
   } catch {return reply(res,503,{error:'Saving the finish. Please try again.'});}
   let changed=false;
   if(action==='ready' && req.method==='POST'){
@@ -200,6 +205,7 @@ async function start(){
     rooms.set(room.id,room);
   }
   server.listen(Number(process.env.PORT || 18464),process.env.HOST || '127.0.0.1');
+  setImmediate(publishTick);
 }
 if(require.main===module)start().catch(error=>{console.error('Could not restore challenge rooms:',error);process.exitCode=1;});
 module.exports={start,restoreRoom,advance,applyMove,horse,makeRoom,rooms};
