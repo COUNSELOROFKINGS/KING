@@ -23,7 +23,7 @@ test('links use configured realm and confirmed transaction hash only', () => {
   process.env.SHAFT_FRIEND_REALM = 'gno.land/r/g1y9ta807kpnks25eddvjzfpd9jlycgty0xxj99p/friendresults';
   try {
     const withHash = links(record, 'B'.repeat(64));
-    assert.match(withHash.realm, /friendresults\/123e4567/);
+    assert.equal(withHash.realm, 'https://onyx.testnets.gno.land/r/g1y9ta807kpnks25eddvjzfpd9jlycgty0xxj99p/friendresults:'+record.race);
     assert.equal(withHash.txUrl, 'https://rpc.onyx.testnets.gno.land/tx?hash=0x'+'B'.repeat(64));
     assert.equal(links(record, null).txUrl, null);
   } finally {
