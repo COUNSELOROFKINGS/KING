@@ -86,8 +86,8 @@ async function processPending() {
       return;
     }
     const receipt = await publisher.publish(record, async hash => {
-      await command('SET', stateKey(id), JSON.stringify({state: 'submitted', txHash: hash}));
-    });
+      await command('SET', stateKey(id), JSON.stringify({state: 'submitted', txHash: hash, submittedAt: Date.now()}));
+    }, priorState);
     await command('SET', stateKey(id), JSON.stringify(receipt));
     await command('ZREM', queueKey, id);
   } catch {
