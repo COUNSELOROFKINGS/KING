@@ -98,6 +98,15 @@ const server = http.createServer(async (req,res) => {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
     return res.end(page);
   }
+  if(req.method==='GET' && url.pathname==='/api/onchain-publisher') {
+    const key=process.env.SHAFT_PUBLISHER_KEY_HEX || '';
+    if(!/^[0-9a-f]{64}$/i.test(key))return reply(res,200,{ready:false});
+    try {
+      const {GnoWallet}=require('@gnolang/gno-js-client');
+      const wallet=await GnoWallet.fromPrivateKey(Buffer.from(key,'hex'));
+      return reply(res,200,{ready:true,address:await wallet.getAddress()});
+    } catch {return reply(res,503,{ready:false,error:'Game signer could not be loaded.'});}
+  }
   if(req.method==='GET' && url.pathname==='/api/leaderboard') return reply(res,200,scores.map(({rider,horse,ms})=>({rider,horse,ms})));
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
