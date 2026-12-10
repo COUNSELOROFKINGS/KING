@@ -87,22 +87,24 @@ get('musicToggle').onclick=()=>{
 };
 document.addEventListener('visibilitychange',updateMusic);
 window.addEventListener('pagehide',()=>{if(beatTimer){clearInterval(beatTimer);beatTimer=0;musicBus.disconnect();}});
-document.addEventListener('click',async event=>{
+document.addEventListener('click',event=>{
   if((!soundOn && !musicOn) || !event.target.closest('button,a,summary'))return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
-    if(audio.state!=='running')await audio.resume();
-    updateMusic();
+    // Resume in the tap gesture; awaiting it can lose iOS audio activation.
+    if(audio.state!=='running')audio.resume().then(updateMusic).catch(()=>{});
+    else updateMusic();
     if(!soundOn)return;
     const t=audio.currentTime, tone=audio.createOscillator(), volume=audio.createGain();
     tone.type='square';
-    tone.frequency.setValueAtTime(660,t);
-    tone.frequency.setValueAtTime(440,t+.024);
-    volume.gain.setValueAtTime(.035,t);
-    volume.gain.exponentialRampToValueAtTime(.001,t+.055);
+    tone.frequency.setValueAtTime(740,t);
+    tone.frequency.exponentialRampToValueAtTime(370,t+.085);
+    volume.gain.setValueAtTime(.001,t);
+    volume.gain.exponentialRampToValueAtTime(.14,t+.008);
+    volume.gain.exponentialRampToValueAtTime(.001,t+.12);
     tone.connect(volume);volume.connect(audio.destination);
     tone.onended=()=>{tone.disconnect();volume.disconnect();};
-    tone.start(t);tone.stop(t+.06);
+    tone.start(t);tone.stop(t+.125);
   } catch { /* Sound is optional on browsers without Web Audio. */ }
 });
 const canvas=get('arena'),ctx=canvas.getContext('2d');
