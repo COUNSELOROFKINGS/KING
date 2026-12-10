@@ -63,9 +63,9 @@ async function getCompleted(id) {
 }
 
 async function getPublication(id) {
-  if (!publisher.configured()) return {state: 'unavailable'};
+  if (!enabled()) return {state: 'unavailable'};
   const value = await command('GET', stateKey(id));
-  return value ? JSON.parse(value) : {state: 'queued'};
+  return value ? JSON.parse(value) : {state: publisher.configured() ? 'queued' : 'unavailable'};
 }
 
 async function processPending() {
