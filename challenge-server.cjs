@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
-const {hashReplay} = require('./friend-replay.cjs');
+const {completedRace, saveCompleted, getCompleted} = require('./friend-results-store.cjs');
 const shareCard = Buffer.from(fs.readFileSync(path.join(__dirname, 'share-card.png.b64'), 'utf8'), 'base64');
 const rooms = new Map();
 const boardFile = process.env.SHAFT_BOARD_FILE || path.join(__dirname,'shaft-scores.json');
@@ -79,7 +79,7 @@ function makeRoom(id=randomUUID()){
   rooms.set(id,room);
   return room;
 }
-const server = http.createServer((req,res) => {
+const server = http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
   if (url.pathname === '/share-card.png' && (req.method === 'GET' || req.method === 'HEAD')) {
     res.writeHead(200, {'Content-Type':'image/png', 'Content-Length':shareCard.length, 'Cache-Control':'public, max-age=86400'});
@@ -92,6 +92,11 @@ const server = http.createServer((req,res) => {
   }
   if(req.headers.origin && req.headers.origin !== 'http://'+req.headers.host && req.headers.origin !== 'https://'+req.headers.host) return reply(res,403,{error:'Wrong origin.'});
   if(url.pathname.startsWith('/social/'))return social(req,res,url,reply,rooms,makeRoom);
+  const resultPath=url.pathname.match(/^\/api\/results\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/);
+  if(req.method==='GET' && resultPath){
+    try {const result=await getCompleted(resultPath[1]);return reply(res,result?200:404,result||{error:'Result unavailable.'});}
+    catch {return reply(res,503,{error:'Result storage is temporarily unavailable.'});}
+  }
   const time=now();
   if(req.method==='POST' && url.pathname==='/rooms'){
     if(rooms.size>=500) return reply(res,503,{error:'All rooms are busy.'});
@@ -110,7 +115,10 @@ const server = http.createServer((req,res) => {
   const side=sides.find(s=>room.keys[s] && req.headers.authorization==='Bearer '+room.keys[s]);
   if(!side) return reply(res,403,{error:'Join the room first.'});
   advance(room,time);
-  try {scoreRace(room);} catch {return reply(res,503,{error:'Saving the finish. Please try again.'});}
+  try {
+    scoreRace(room);
+    if(room.result) await saveCompleted(room);
+  } catch {return reply(res,503,{error:'Saving the finish. Please try again.'});}
   if(action==='ready' && req.method==='POST'){
     if (!room.named && !room.ready[side]) room.names[side]=(url.searchParams.get('rider')||'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,20);
     room.ready[side]=true;
@@ -119,7 +127,7 @@ const server = http.createServer((req,res) => {
     if(!applyMove(room,time,side,action)) return reply(res,409,{error:'That move is unavailable.'});
     room.moves.push({ms:time-room.start,side,action});
   }else if(action!=='state'||req.method!=='GET') return reply(res,405,{error:'Unsupported request.'});
-  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,winnerName:room.names[room.result] || undefined,replay:room.result?{version:1,race:room.id,sha256:hashReplay(room.id,room.moves),winner:room.result,riders:room.names,finishMillis:Object.fromEntries(sides.map(side=>[side,room.horses[side].finish===null?null:Math.round(room.horses[side].finish-room.start)])),moves:room.moves}:undefined,time});
+  reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,winnerName:room.names[room.result] || undefined,replay:room.result?completedRace(room):undefined,time});
 });
 setInterval(()=>{for(const [id,r] of rooms)if(now()-r.created>30*60*1000)rooms.delete(id);},60000).unref();
 server.listen(Number(process.env.PORT || 18464),process.env.HOST || '127.0.0.1');
