@@ -24,7 +24,7 @@ func TestPublishing(t *testing.T) {
     results = map[string]result{}
     if !attemptPublish(bob, id, "Brown", hash) { t.Fatal("unauthorized publisher succeeded") }
     if len(results) != 0 { t.Fatal("unauthorized attempt changed records") }
-    if attemptPublish(cross(cur), id, "Brown", hash) { t.Fatal("authorized publisher failed") }
+    if attemptPublish(alice, id, "Brown", hash) { t.Fatal("authorized publisher failed") }
     if !attemptPublish(alice, id, "White", hash) { t.Fatal("duplicate was accepted") }
     if results[id].winner != "Brown" { t.Fatal("duplicate changed result") }
 }
