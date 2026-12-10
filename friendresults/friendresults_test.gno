@@ -28,3 +28,14 @@ func TestPublishing(t *testing.T) {
     if !attemptPublish(alice, id, "White", hash) { t.Fatal("duplicate was accepted") }
     if results[id].winner != "Brown" { t.Fatal("duplicate changed result") }
 }
+
+func TestPublisherCrossing(cur realm, t *testing.T) {
+    alice := address("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")
+    publisher = alice
+    results = map[string]result{}
+    testing.SetRealm(testing.NewUserRealm(alice))
+    id := "abcdefab-1234-1234-1234-123456789abc"
+    hash := "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    Publish(cross(cur), id, "White", hash)
+    if results[id].winner != "White" { t.Fatal("published record missing") }
+}
