@@ -6,7 +6,7 @@ import (
 )
 
 // Publisher is the account that deployed this realm.
-var publisher string
+var publisher address
 
 type result struct {
     winner string
