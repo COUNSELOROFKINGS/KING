@@ -52,7 +52,7 @@ jobs:
           go build -o "$RUNNER_TEMP/gno" ./gnovm/cmd/gno
           engine="$GNOROOT/examples/gno.land/p/shaft_race/raceengine"
           results="$GNOROOT/examples/gno.land/r/shaft_race/raceresults"
-          friend="$GNOROOT/examples/gno.land/r/shaft_race/friendresults"
+          friend="$GNOROOT/examples/gno.land/r/g1y9ta807kpnks25eddvjzfpd9jlycgty0xxj99p/friendresults"
           mkdir -p "$engine" "$results" "$friend"
           cp "$GITHUB_WORKSPACE/raceengine/"* "$engine/"
           cp "$GITHUB_WORKSPACE/raceresults/"* "$results/"
