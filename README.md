@@ -26,14 +26,13 @@ node challenge-server.cjs
 
 Open http://localhost:18464. Invite-link races and practice work locally. Username challenges require a Redis REST database configured using `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Keep the token private.
 
-Player usernames are currently tied to a browser session. Account recovery and wallet-linked usernames are still to be implemented. Active race rooms are held in server memory and can close when the service restarts. With Redis configured, leaderboard scores and finished friend-race records persist across Render restarts. Local development without Redis keeps a file-based leaderboard.
+Player usernames are tied to a browser session. Keep using the same browser to see your challenge inbox; account recovery is not implemented. With Redis configured, active rooms (for 30 minutes), leaderboard scores and finished friend-race records persist across Render restarts. Rooms created before this storage update cannot be restored. Local development without Redis keeps rooms in memory and a file-based leaderboard.
 
-## Next milestones
+The game is free to play. A wallet is not required for friend races. The operator's dedicated testnet account publishes the winner and replay hash to Onyx after the server checks the finish. This on-chain record is public, but the chain does not independently execute the race or prove who controls a username. Spectator practice offers a separate optional wallet transaction.
 
-- Test a complete username challenge and race on desktop and iPhone.
-- Connect and verify friend-race results on Onyx.
-- Link durable leaderboard entries to verified on-chain race records.
-- Design and test optional test-token stakes, cancellations, ties and payouts.
+## Demo and remaining checks
+
+Use [DEMO.md](DEMO.md) for a two-player run-through and the exact on-chain explanation. A desktop-width and phone-width browser session passed an end-to-end race, including matching result cards and an Onyx record. A real iPhone/Android pair still needs a final hands-on check before public judging. The leaderboard is server-backed and is not a chain ranking.
 
 ## Onyx friend-result publisher
 
