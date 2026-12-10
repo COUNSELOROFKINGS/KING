@@ -5,7 +5,8 @@ import (
     "strconv"
 )
 
-// Publisher is the account that deployed this realm.
+// The deploying account owns the realm and may rotate its game publisher.
+var owner address
 var publisher address
 
 type result struct {
@@ -16,7 +17,8 @@ type result struct {
 var results = map[string]result{}
 
 func init() {
-    publisher = unsafe.PreviousRealm().Address()
+    owner = unsafe.PreviousRealm().Address()
+    publisher = owner
 }
 
 func validID(id string) bool {
@@ -39,6 +41,17 @@ func validHash(hash string) bool {
         if !(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f') { return false }
     }
     return true
+}
+
+// SetPublisher lets the owner authorize or rotate a separate game signing account.
+func SetPublisher(cur realm, next address) {
+    setPublisher(cur.Previous().Address(), next)
+}
+
+func setPublisher(caller, next address) {
+    if caller != owner { panic("owner only") }
+    if next == address("") { panic("invalid publisher") }
+    publisher = next
 }
 
 // Publish records the game operator's result and the SHA-256 hash of its replay.
