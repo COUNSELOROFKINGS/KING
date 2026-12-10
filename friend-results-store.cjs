@@ -65,7 +65,12 @@ async function getCompleted(id) {
 async function getPublication(id) {
   if (!enabled()) return {state: 'unavailable'};
   const value = await command('GET', stateKey(id));
-  return value ? JSON.parse(value) : {state: publisher.configured() ? 'queued' : 'unavailable'};
+  if (!value) return {state: publisher.configured() ? 'queued' : 'unavailable'};
+  const status=JSON.parse(value);
+  // Gnoweb separates the realm path from Render(path) with a colon.
+  if(status.state==='confirmed' && typeof status.realm==='string' &&
+     status.realm.endsWith('/'+id)) status.realm=status.realm.slice(0,-id.length-1)+':'+id;
+  return status;
 }
 
 async function processPending() {
