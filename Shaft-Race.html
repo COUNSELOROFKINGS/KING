@@ -31,81 +31,81 @@
 #confetti i{position:absolute;top:-14px;width:7px;height:12px;background:var(--color);animation:finishFall 1.9s ease-in var(--delay) both}
 @keyframes finishFall{from{transform:translateY(-18px) rotate(0)}to{transform:translateY(420px) rotate(320deg)}}
 @media(prefers-reduced-motion:reduce){#confetti{display:none}}
-@media(max-width:600px){.friend-actions.running{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:8px;padding:10px;background:#292f43;border:2px solid #ffc664;border-radius:14px;box-shadow:0 8px 30px #0009}.friend-actions.running button{flex:1;min-width:0;font-size:1rem!important}.friend-actions.running #friendBoost:not(:disabled){background:#ffc664;color:#21191a;border-color:#ffc664}.friend-actions.running #friendMine:not(:disabled){background:#80e3ce;color:#101422;border-color:#80e3ce}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Brown and White are racing. Get to the finish line first!</p></div><div class="audio-controls"><button type="button" id="soundToggle" aria-pressed="true">Sound on</button> <button type="button" id="musicToggle" aria-pressed="true">Music on</button></div><a id="boardLink" href="?leaderboard=1">Leaderboard</a></header><section id="socialLobby" hidden><h2>Friends</h2><form id="nameForm"><label>Your username <input name="name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off"></label><button>Claim username</button></form><div id="friends" hidden><strong id="myName"></strong><form id="inviteForm"><label>Friend’s username <input name="to" required maxlength="21"></label><button>Send challenge</button></form><h3>Challenges</h3><div id="inbox"></div></div><p id="socialMessage" role="status"></p></section><section id="board" hidden><h2>Fastest finishes</h2><p>Top 10 times in friend races, checked by the game server. Tied finishers both qualify.</p><p id="boardStatus" role="status"></p><table id="scores" hidden><thead><tr><th>Rank</th><th>Rider</th><th>Horse</th><th>Time</th></tr></thead><tbody></tbody></table><button id="reloadScores">Refresh scores</button> <a href="/">Back to game</a></section><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Brown and White horses racing through Crystal Pass"></canvas></div><section id="friendPanel" hidden><h2 id="friendSide">Friend race</h2><label>Invite link <input readonly id="friendInvite"></label><button id="friendCopy" disabled>Copy invite</button><p>Both horses start at the same speed. Tap Speed burst while racing to take the lead. Between 25% and 55%, Get crystal gives you one more burst.</p><p>Free to play. No wallet needed. After the finish, check the Onyx result link when it is confirmed.</p><p id="friendMessage" role="status">Opening room…</p><details id="friendReplay" hidden><summary>Race details</summary><p>These details describe the server-checked race.</p><pre id="friendReplayText" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details><p id="friendChain" role="status" hidden></p><p id="riderStatus" aria-live="polite"></p><label>Race nickname <input id="riderName" maxlength="20" placeholder="Optional"></label> <button id="friendReady" disabled>Ready</button> <span id="friendActions" class="friend-actions"><button id="friendBoost" disabled>Speed burst × 1</button> <button id="friendMine" disabled>Get crystal (25–55%)</button></span> <a id="newChallenge" href="?challenge=1" hidden>Start a new friend race</a> <a href="/">Back to practice</a></section><section id="panel"><a id="openChallenge" href="?challenge=1">Challenge a friend</a> <label>How do you want to play? <select id="mode"><option value="miner">Ride Brown</option><option value="fan">Watch the horses</option></select></label><section id="ticket" hidden><strong>Pick a horse to cheer for</strong><p>Choose Brown or White, then press Watch the race.</p><label>Cheer for <select id="side"><option>Brown</option><option>White</option></select></label><details><summary>Play with pretend points (optional)</summary><label>Points to play <select id="amount"><option value="5">5 points</option><option value="10">10 points</option><option value="0" selected>0 points</option></select></label><small>If your horse wins, you share the points. A tie gives your points back. Your points: <output id="credits"></output></small></details></section><p id="brief" role="status">Press Start race. Brown runs on her own.</p><div class="controls"><button id="launch">Start race</button><button id="throttle" disabled aria-pressed="false">Run faster</button><button id="boost" disabled>Speed burst × 1</button><button id="scan" hidden>Look for a crystal</button><button id="extract" hidden>Get crystal (stop for 1 second)</button></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Official race times (seconds, played at 2× speed)</caption><thead><tr><th>Horse</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Save result with wallet (optional)</button></details></section><dialog id="finishCard" aria-labelledby="finishTitle" aria-describedby="finishDetail"><div id="confetti" aria-hidden="true"></div><span aria-hidden="true" style="font-size:2rem">🏆</span><h2 id="finishTitle"></h2><p id="finishDetail"></p><p id="finishChain" hidden></p><form method="dialog"><button autofocus>Back to race</button></form></dialog><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">×</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
+@media(max-width:600px){.friend-actions.running{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:8px;padding:10px;background:#292f43;border:2px solid #ffc664;border-radius:14px;box-shadow:0 8px 30px #0009}.friend-actions.running button{flex:1;min-width:0;font-size:1rem!important}.friend-actions.running #friendBoost:not(:disabled){background:#ffc664;color:#21191a;border-color:#ffc664}.friend-actions.running #friendMine:not(:disabled){background:#80e3ce;color:#101422;border-color:#80e3ce}}</style><article id="mine"><header><div><h1>Shaft Race</h1><p>Brown and White are racing. Get to the finish line first!</p></div><div class="audio-controls"><button type="button" id="soundToggle" aria-pressed="true">Sound on</button> <button type="button" id="musicToggle" aria-pressed="true">Music on</button><small id="audioStatus" role="status" style="display:block;min-height:1.2em;color:#ffd48e"></small></div><a id="boardLink" href="?leaderboard=1">Leaderboard</a></header><section id="socialLobby" hidden><h2>Friends</h2><form id="nameForm"><label>Your username <input name="name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off"></label><button>Claim username</button></form><div id="friends" hidden><strong id="myName"></strong><form id="inviteForm"><label>Friend’s username <input name="to" required maxlength="21"></label><button>Send challenge</button></form><h3>Challenges</h3><div id="inbox"></div></div><p id="socialMessage" role="status"></p></section><section id="board" hidden><h2>Fastest finishes</h2><p>Top 10 times in friend races, checked by the game server. Tied finishers both qualify.</p><p id="boardStatus" role="status"></p><table id="scores" hidden><thead><tr><th>Rank</th><th>Rider</th><th>Horse</th><th>Time</th></tr></thead><tbody></tbody></table><button id="reloadScores">Refresh scores</button> <a href="/">Back to game</a></section><div class="track"><div class="trackbar"><span>Crystal pass</span><b id="readout"></b></div><canvas id="arena" width="900" height="330" aria-label="Brown and White horses racing through Crystal Pass"></canvas></div><section id="friendPanel" hidden><h2 id="friendSide">Friend race</h2><label>Invite link <input readonly id="friendInvite"></label><button id="friendCopy" disabled>Copy invite</button><p>Both horses start at the same speed. Tap Speed burst while racing to take the lead. Between 25% and 55%, Get crystal gives you one more burst.</p><p>Free to play. No wallet needed. After the finish, check the Onyx result link when it is confirmed.</p><p id="friendMessage" role="status">Opening room…</p><details id="friendReplay" hidden><summary>Race details</summary><p>These details describe the server-checked race.</p><pre id="friendReplayText" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details><p id="friendChain" role="status" hidden></p><p id="riderStatus" aria-live="polite"></p><label>Race nickname <input id="riderName" maxlength="20" placeholder="Optional"></label> <button id="friendReady" disabled>Ready</button> <span id="friendActions" class="friend-actions"><button id="friendBoost" disabled>Speed burst × 1</button> <button id="friendMine" disabled>Get crystal (25–55%)</button></span> <a id="newChallenge" href="?challenge=1" hidden>Start a new friend race</a> <a href="/">Back to practice</a></section><section id="panel"><a id="openChallenge" href="?challenge=1">Challenge a friend</a> <label>How do you want to play? <select id="mode"><option value="miner">Ride Brown</option><option value="fan">Watch the horses</option></select></label><section id="ticket" hidden><strong>Pick a horse to cheer for</strong><p>Choose Brown or White, then press Watch the race.</p><label>Cheer for <select id="side"><option>Brown</option><option>White</option></select></label><details><summary>Play with pretend points (optional)</summary><label>Points to play <select id="amount"><option value="5">5 points</option><option value="10">10 points</option><option value="0" selected>0 points</option></select></label><small>If your horse wins, you share the points. A tie gives your points back. Your points: <output id="credits"></output></small></details></section><p id="brief" role="status">Press Start race. Brown runs on her own.</p><div class="controls"><button id="launch">Start race</button><button id="throttle" disabled aria-pressed="false">Run faster</button><button id="boost" disabled>Speed burst × 1</button><button id="scan" hidden>Look for a crystal</button><button id="extract" hidden>Get crystal (stop for 1 second)</button></div><details id="record" hidden><summary>View race result</summary><p id="margin"></p><table><caption>Official race times (seconds, played at 2× speed)</caption><thead><tr><th>Horse</th><th>1</th><th>2</th><th>3</th><th>Sprint</th><th>Total</th></tr></thead><tbody id="times"></tbody></table><button id="saveRace" type="button">Save result with wallet (optional)</button></details></section><dialog id="finishCard" aria-labelledby="finishTitle" aria-describedby="finishDetail"><div id="confetti" aria-hidden="true"></div><span aria-hidden="true" style="font-size:2rem">🏆</span><h2 id="finishTitle"></h2><p id="finishDetail"></p><p id="finishChain" hidden></p><form method="dialog"><button autofocus>Back to race</button></form></dialog><aside id="walletDock" hidden><button id="dismissWallet" aria-label="Dismiss wallet status">×</button><strong>Onyx wallet</strong><p id="saveStatus" role="status"></p></aside></article><script>
 (()=>{
 const raceSpeed = 2;
 const get=id=>document.getElementById(id);
-let audio, soundOn=true;
-try { soundOn=localStorage.getItem('shaft-sound')!=='off'; } catch {}
-const soundToggle=get('soundToggle');
+let soundOn=true, musicOn=true, musicArmed=false, musicPending=false, musicAttempted=false;
+try {
+  soundOn=localStorage.getItem('shaft-sound')!=='off';
+  musicOn=localStorage.getItem('shaft-music')!=='off';
+} catch {}
+const soundToggle=get('soundToggle'),musicToggle=get('musicToggle'),audioStatus=get('audioStatus');
+function clip(seconds,sample){
+  const rate=22050,count=Math.round(seconds*rate),bytes=new ArrayBuffer(44+count*2),view=new DataView(bytes);
+  const tag=(at,value)=>{for(let i=0;i<4;i++)view.setUint8(at+i,value.charCodeAt(i))};
+  tag(0,'RIFF');view.setUint32(4,36+count*2,true);tag(8,'WAVE');tag(12,'fmt ');
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);
+  view.setUint16(32,2,true);view.setUint16(34,16,true);
+  tag(36,'data');view.setUint32(40,count*2,true);
+  for(let i=0;i<count;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,sample(i/rate)))*16000,true);
+  const media=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));
+  media.preload='auto';return media;
+}
+const clickAudio=clip(.16,t=>{
+  const envelope=Math.min(1,t/.012)*Math.max(0,1-t/.16);
+  return Math.sin(2*Math.PI*(720*t-900*t*t))*envelope*.65;
+});
+const melody=[76,0,79,81,79,76,74,0,72,76,79,0,74,71,74,0],beat=.165;
+const musicAudio=clip(melody.length*beat,t=>{
+  const step=Math.min(melody.length-1,Math.floor(t/beat)),note=melody[step];
+  const age=t%beat,envelope=Math.min(1,age/.012)*Math.min(1,(beat-age)/.035);
+  const lead=note?(Math.sin(2*Math.PI*440*2**((note-69)/12)*age)>0?1:-1)*.23*envelope:0;
+  const bassNote=[48,45,53,43][Math.floor(step/4)];
+  const bass=step%4===0?Math.sin(2*Math.PI*440*2**((bassNote-69)/12)*age)*.18*envelope:0;
+  return lead+bass;
+});
+musicAudio.loop=true;
+function reportAudio(error){
+  audioStatus.textContent=error?'Audio blocked. Tap Music or Clicks again, then check your phone’s media volume.':'Audio started. If silent, check your phone’s media volume and Silent Mode.';
+}
 function showSound(){
   soundToggle.textContent=soundOn?'Clicks on':'Clicks off';
   soundToggle.setAttribute('aria-pressed',String(soundOn));
 }
-showSound();
-soundToggle.onclick=()=>{
-  soundOn=!soundOn;
-  showSound();
-  try { localStorage.setItem('shaft-sound',soundOn?'on':'off'); } catch {}
-};
-let musicOn=true, beatTimer=0, musicBus;
-try { musicOn=localStorage.getItem('shaft-music')!=='off'; } catch {}
-const melody=[76,0,79,81,79,76,74,0,72,76,79,0,74,71,74,0];
-function updateMusic(){
-  const playing=musicOn && audio?.state==='running' && !document.hidden && ['run','finishing','fork'].includes(phase);
-  if(!playing){
-    if(beatTimer){clearInterval(beatTimer);beatTimer=0;musicBus.disconnect();}
-    return;
-  }
-  if(beatTimer)return;
-  musicBus=audio.createGain();musicBus.gain.value=.095;musicBus.connect(audio.destination);
-  let step=0;
-  function note(midi,type,length){
-    if(!midi)return;
-    const t=audio.currentTime,osc=audio.createOscillator(),env=audio.createGain();
-    osc.type=type;osc.frequency.value=440*2**((midi-69)/12);
-    env.gain.setValueAtTime(.001,t);env.gain.exponentialRampToValueAtTime(.7,t+.009);
-    env.gain.exponentialRampToValueAtTime(.001,t+length);
-    osc.connect(env);env.connect(musicBus);osc.onended=()=>{osc.disconnect();env.disconnect();};
-    osc.start(t);osc.stop(t+length);
-  }
-  function beat(){
-    note(melody[step],'square',.13);
-    if(step%4===0)note([48,45,53,43][step/4],'triangle',.29);
-    step=(step+1)%melody.length;
-  }
-  beat();beatTimer=setInterval(beat,165);
-}
 function showMusic(){
-  get('musicToggle').textContent=musicOn?'Music on · during race':'Music off';
-  get('musicToggle').setAttribute('aria-pressed',String(musicOn));
+  musicToggle.textContent=musicOn?'Music on · during race':'Music off';
+  musicToggle.setAttribute('aria-pressed',String(musicOn));
 }
-showMusic();
-get('musicToggle').onclick=()=>{
-  musicOn=!musicOn;showMusic();updateMusic();
-  try {localStorage.setItem('shaft-music',musicOn?'on':'off');}catch{}
+function updateMusic(){
+  const racing=['run','finishing'].includes(phase);
+  const active=musicOn&&!document.hidden&&(racing||musicArmed);
+  if(!active){musicAudio.pause();if(musicAudio.currentTime>0)musicAudio.currentTime=0;return}
+  musicAudio.volume=racing?.35:.02;
+  if(musicAudio.paused&&!musicPending&&!musicAttempted){
+    musicPending=true;musicAttempted=true;
+    musicAudio.play().then(()=>{musicPending=false;reportAudio(false);if(!musicOn||document.hidden)musicAudio.pause()})
+      .catch(error=>{musicPending=false;reportAudio(error)});
+  }
+}
+showSound();showMusic();
+soundToggle.onclick=()=>{
+  soundOn=!soundOn;showSound();
+  try {localStorage.setItem('shaft-sound',soundOn?'on':'off')}catch{}
+};
+musicToggle.onclick=()=>{
+  musicOn=!musicOn;musicAttempted=false;showMusic();updateMusic();
+  try {localStorage.setItem('shaft-music',musicOn?'on':'off')}catch{}
 };
 document.addEventListener('visibilitychange',updateMusic);
-window.addEventListener('pagehide',()=>{if(beatTimer){clearInterval(beatTimer);beatTimer=0;musicBus.disconnect();}});
+window.addEventListener('pagehide',()=>musicAudio.pause());
 document.addEventListener('click',event=>{
-  if((!soundOn && !musicOn) || !event.target.closest('button,a,summary'))return;
+  if(!soundOn||!event.target.closest('button,a,summary'))return;
   try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
-    // Resume in the tap gesture; awaiting it can lose iOS audio activation.
-    if(audio.state!=='running')audio.resume().then(updateMusic).catch(()=>{});
-    else updateMusic();
-    if(!soundOn)return;
-    const t=audio.currentTime, tone=audio.createOscillator(), volume=audio.createGain();
-    tone.type='square';
-    tone.frequency.setValueAtTime(740,t);
-    tone.frequency.exponentialRampToValueAtTime(370,t+.085);
-    volume.gain.setValueAtTime(.001,t);
-    volume.gain.exponentialRampToValueAtTime(.14,t+.008);
-    volume.gain.exponentialRampToValueAtTime(.001,t+.12);
-    tone.connect(volume);volume.connect(audio.destination);
-    tone.onended=()=>{tone.disconnect();volume.disconnect();};
-    tone.start(t);tone.stop(t+.125);
-  } catch { /* Sound is optional on browsers without Web Audio. */ }
+    clickAudio.pause();clickAudio.currentTime=0;
+    clickAudio.play().then(()=>reportAudio(false)).catch(reportAudio);
+  }catch(error){reportAudio(error)}
 });
 const canvas=get('arena'),ctx=canvas.getContext('2d');
 let phase='idle',brown=0,white=0,clock=0,heat=0,hot=false,high=false,burst=0,used=false,route='',last=0,profile=0;
@@ -123,6 +123,7 @@ function syncMode(){
       if(audio.state!=='running')audio.resume().then(updateMusic).catch(()=>{});
     }
   } catch {}
+  musicAttempted=false;
   watching=get('mode').value==='fan';
   get('ticket').hidden=!watching;
   get('throttle').hidden=get('boost').hidden=watching;
@@ -488,7 +489,7 @@ get('launch').onclick=()=>{
   balance-=wager;
   showBalance();
   for(const id of ['mode','side','amount'])get(id).disabled=true;
-  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); brown=white=heat=clock=burst=0;used=hot=false;power(false);route='bend';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Speed burst × 1';get('brief').textContent=watching?'Here they go! Watch for your horse.':'Press Run faster to speed up. Press Slow down when Brown gets tired.';controls();
+  if(victoryFrame)cancelAnimationFrame(victoryFrame);glow=0;echo=null;scanned=extracted=false; extracting=spare=0; pocketAt=55+Math.floor(Math.random()*16); brown=white=heat=clock=burst=0;used=hot=false;power(false);route='bend';profile=watching?Math.random()*1.35-.22:Math.random()*.25;phase='run';last=performance.now();get('launch').disabled=true;get('boost').textContent='Speed burst × 1';get('brief').textContent=watching?'Here they go! Watch for your horse.':'Press Run faster to speed up. Press Slow down when Brown gets tired.';controls();updateMusic();
   if(watching){brownPlan=Math.floor(Math.random()*64);whitePlan=Math.floor(Math.random()*64);spectatorElapsed=0;requestAnimationFrame(spectatorFrame)}else requestAnimationFrame(frame)};
 get('throttle').onclick=()=>power(!high);
 get('boost').onclick=()=>{if(used)spare--;else used=true;burst+=4;get('boost').textContent=spare?'Speed burst × 1':'Burst used';get('brief').textContent='Brown runs twice as fast for two seconds!';controls()};
@@ -578,6 +579,7 @@ async function playFriend() {
       get('friendReplayText').textContent=JSON.stringify(state.replay,null,2);
     }
     phase=state.result?'done':state.countdown===0?'run':'idle';
+    if(state.result)musicArmed=false;
     if(phase==='run'){
       segment={brown,white,at:performance.now(),duration};
       if(!animation)animation=requestAnimationFrame(drawFriendFrame);
@@ -617,7 +619,9 @@ async function playFriend() {
     const endpoint=op=>'/rooms/'+seat.id+'/'+op;
     for(const [id,action] of [['friendReady','ready'],['friendBoost','burst'],['friendMine','mine']]){
       get(id).onclick=async()=>{
-        if(pending)return;pending=true;
+        if(pending)return;
+        if(action==='ready'&&musicOn){musicArmed=true;musicAttempted=false;updateMusic()}
+        pending=true;
         try{await api(endpoint(action)+(action==='ready'?'?rider='+encodeURIComponent(get('riderName').value):''),'POST');}catch(e){msg.textContent=e.message;}finally{pending=false;}
       };
     }
