@@ -26,7 +26,7 @@ function parseRecord(rendered, record) {
 }
 
 function links(record, txHash) {
-  const realm = 'https://onyx.testnets.gno.land/' + realmPath().replace(/^gno\.land\//, '') + '/' + record.race;
+  const realm = 'https://onyx.testnets.gno.land/' + realmPath().replace(/^gno\.land\//, '') + ':' + record.race;
   return {
     state: 'confirmed',
     realm,
