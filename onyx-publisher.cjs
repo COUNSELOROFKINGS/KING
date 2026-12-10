@@ -39,7 +39,7 @@ async function publish(record, onAccepted = async () => {}, previousSubmission =
   if (!configured()) throw Error('Onyx publisher is not configured');
   if (!/^[0-9a-f-]{36}$/.test(record.race) || !/^[0-9a-f]{64}$/.test(record.sha256) ||
       !['Brown', 'White', 'Tie'].includes(record.winner)) throw Error('Invalid saved race');
-  const {GnoJSONRPCProvider, GnoWallet, TransactionEndpoint} = require('@gnolang/gno-js-client');
+  const {GnoJSONRPCProvider, GnoWallet} = require('@gnolang/gno-js-client');
   const provider = await GnoJSONRPCProvider.create(process.env.SHAFT_ONYX_RPC || RPC);
   const wallet = await GnoWallet.fromPrivateKey(Buffer.from(privateKey(), 'hex'));
   wallet.connect(provider);
@@ -62,7 +62,7 @@ async function publish(record, onAccepted = async () => {}, previousSubmission =
   }
   const receipt = await wallet.callMethod(
     path, 'Publish', [record.race, record.winner, record.sha256],
-    TransactionEndpoint.BROADCAST_TX_SYNC,
+    'broadcast_tx_sync',
     undefined, new Map([['ugnot', 500000]]),
     {gas_wanted: 8000000n, gas_fee: '8000ugnot'}
   );
