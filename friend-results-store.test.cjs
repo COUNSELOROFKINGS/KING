@@ -38,7 +38,7 @@ test('atomic first write wins, retry requeues, conflicting result is rejected', 
       queued.add(id);
       return {ok: true, json: async () => ({result: 1})};
     }
-    if (args[0] === 'GET') return {ok: true, json: async () => ({result: stored})};
+    if (args[0] === 'GET') return {ok: true, json: async () => ({result: args[1].includes('publication:') ? null : stored})};
     throw Error('Unexpected command');
   };
   try {
