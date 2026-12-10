@@ -5,7 +5,7 @@
   "description": "Shaft Race server and Onyx result publisher",
   "scripts": {
     "start": "node challenge-server.cjs",
-    "test": "node --test friend-results-store.test.cjs leaderboard-store.test.cjs onyx-publisher.test.cjs setup-page.test.cjs"
+    "test": "node --test friend-results-store.test.cjs leaderboard-store.test.cjs onyx-publisher.test.cjs setup-page.test.cjs room-store.test.cjs"
   },
   "dependencies": {
     "@gnolang/gno-js-client": "4.1.0"
