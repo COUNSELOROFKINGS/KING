@@ -90,7 +90,15 @@ async function processPending() {
     }, priorState);
     await command('SET', stateKey(id), JSON.stringify(receipt));
     await command('ZREM', queueKey, id);
-  } catch {
+  } catch (error) {
+    // Keep the submitted hash for safe retry. Never expose a raw 64-byte hex key in diagnostics.
+    const detail=String(error?.message || 'Unknown publisher error').replace(/\b[0-9a-f]{64}\b/gi,'[redacted]').slice(0,180);
+    try {
+      const current=await command('GET',stateKey(id));
+      const state=current?JSON.parse(current):{state:'queued'};
+      await command('SET',stateKey(id),JSON.stringify({...state,lastError:detail}));
+    } catch { /* Retry remains queued even if the status write fails. */ }
+    console.warn('Onyx publication retry for '+id+': '+detail);
     // The next attempt checks the realm before sending, including when the previous call timed out.
     await command('ZADD', queueKey, Date.now() + 30000, id);
   } finally {
