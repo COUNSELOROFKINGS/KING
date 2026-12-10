@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
-const {completedRace, saveCompleted, getCompleted} = require('./friend-results-store.cjs');
+const {completedRace, saveCompleted, getCompleted, getPublication, processPending} = require('./friend-results-store.cjs');
 const shareCard = Buffer.from(fs.readFileSync(path.join(__dirname, 'share-card.png.b64'), 'utf8'), 'base64');
 const rooms = new Map();
 const boardFile = process.env.SHAFT_BOARD_FILE || path.join(__dirname,'shaft-scores.json');
@@ -94,7 +94,11 @@ const server = http.createServer(async (req,res) => {
   if(url.pathname.startsWith('/social/'))return social(req,res,url,reply,rooms,makeRoom);
   const resultPath=url.pathname.match(/^\/api\/results\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/);
   if(req.method==='GET' && resultPath){
-    try {const result=await getCompleted(resultPath[1]);return reply(res,result?200:404,result||{error:'Result unavailable.'});}
+    try {
+      const result=await getCompleted(resultPath[1]);
+      if(!result)return reply(res,404,{error:'Result unavailable.'});
+      return reply(res,200,{result,publication:await getPublication(resultPath[1])});
+    }
     catch {return reply(res,503,{error:'Result storage is temporarily unavailable.'});}
   }
   const time=now();
@@ -130,4 +134,12 @@ const server = http.createServer(async (req,res) => {
   reply(res,200,{horses:room.horses,joined:!!room.keys.White,ready:room.ready,countdown:room.start?Math.max(0,Math.ceil((room.start-time)/1000)):null,result:room.result,winnerName:room.names[room.result] || undefined,replay:room.result?completedRace(room):undefined,time});
 });
 setInterval(()=>{for(const [id,r] of rooms)if(now()-r.created>30*60*1000)rooms.delete(id);},60000).unref();
+let publishing=false;
+const publishTick=async()=>{
+  if(publishing)return;
+  publishing=true;
+  try {await processPending();} catch { /* Retry on the next tick. */ }
+  finally {publishing=false;}
+};
+setInterval(publishTick,10000).unref();
 server.listen(Number(process.env.PORT || 18464),process.env.HOST || '127.0.0.1');
