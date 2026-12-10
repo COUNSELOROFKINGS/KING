@@ -46,8 +46,15 @@ redis.call('set',KEYS[3],ARGV[4],'EX',86400);for i=1,2 do redis.call('zadd',KEYS
     if(req.method==='POST'&&['accept','decline'].includes(action)&&i.to===user&&i.status==='pending'){
       if(action==='accept'&&rooms.size>=500)return reply(res,503,{error:'All rooms are busy.'});
       i.status=action==='accept'?'accepted':'declined';
+      // Keep the invite pending until its room is durable.
+      let room;
+      if(i.status==='accepted'){
+        room=makeRoom(id);room.keys.White=randomUUID();
+        room.names={Brown:i.from,White:i.to};room.named=true;
+        try {await saveRoom(room);} catch(error){rooms.delete(id);throw error;}
+      }
       const ok=await redis('EVAL',"if redis.call('get',KEYS[1])~=ARGV[1] then return 0 end redis.call('set',KEYS[1],ARGV[2],'KEEPTTL');redis.call('del',KEYS[2]);return 1",2,key('invite:'+id),key('pair:'+i.from+':'+i.to),raw,JSON.stringify(i));
-      if(ok&&i.status==='accepted'){const room=makeRoom(id);room.keys.White=randomUUID();room.names={Brown:i.from,White:i.to};room.named=true;await saveRoom(room);}
+      if(!ok&&room)rooms.delete(id);
       return reply(res,200,{updated:!!ok});
     }
     if(action==='seat'&&req.method==='GET'&&i.status==='accepted'&&rooms.has(id)){
