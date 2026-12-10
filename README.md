@@ -14,7 +14,7 @@ The spectator practice mode can request an Adena transaction on Onyx to record a
 
 The `raceengine/` package calculates practice results. The `raceresults/` realm records submitted practice plans and provides a rendered result. Source is available in this repository.
 
-Friend races run on the game server. Their leaderboard is computed by replaying race moves on the server. Friend-race results and leaderboard entries are not yet recorded on chain. Token stakes and payouts are not implemented.
+Friend races run on the game server. Their leaderboard is computed by replaying race moves on the server. Completed races are saved in Redis with an immutable result and a SHA-256 replay hash. When a dedicated publisher account and the `friendresults` realm are configured, the server queues a testnet transaction and checks the on-chain winner and hash before showing a confirmation link. The game operator reports the outcome; the chain does not independently replay player input. Leaderboard entries, token stakes and payouts are not recorded on chain.
 
 ## Run locally
 
@@ -26,7 +26,7 @@ node challenge-server.cjs
 
 Open http://localhost:18464. Invite-link races and practice work locally. Username challenges require a Redis REST database configured using `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Keep the token private.
 
-Player usernames are currently tied to a browser session. Account recovery and wallet-linked usernames are still to be implemented. Active race rooms are held in server memory and can close when the service restarts. Leaderboard scores are stored in a local file and may be lost when the hosting service redeploys.
+Player usernames are currently tied to a browser session. Account recovery and wallet-linked usernames are still to be implemented. Active race rooms are held in server memory and can close when the service restarts. Leaderboard scores are stored in a local file and may be lost when the hosting service redeploys. Finished friend-race records use Redis when configured.
 
 ## Next milestones
 
@@ -34,3 +34,16 @@ Player usernames are currently tied to a browser session. Account recovery and w
 - Connect and verify friend-race results on Onyx.
 - Store leaderboard results durably and link them to verifiable race records.
 - Design and test optional test-token stakes, cancellations, ties and payouts.
+
+## Onyx friend-result publisher
+
+This branch does not send any transaction until the owner deploys `friendresults` under their existing Onyx `g1` namespace, authorizes a separate game publisher using `SetPublisher`, and Render has the following environment variables:
+
+- `SHAFT_ONCHAIN_ENABLED=1`
+- `SHAFT_FRIEND_REALM=gno.land/r/<owner-g1-address>/friendresults`
+- `SHAFT_PUBLISHER_ADDRESS=<authorized game-publisher-g1-address>`
+- `SHAFT_PUBLISHER_KEY_HEX=<the dedicated testnet account's 32-byte private key in hex>`
+
+Add the private key only in Render's service environment settings. Keep it out of GitHub, chat, logs and the browser app. Never use an account holding real assets. The owner needs test `ugnot` to deploy and authorize the publisher. The game publisher needs test `ugnot` for each result's gas and storage deposit. The server signs with this account, checks an existing realm record before retrying, then confirms the transaction receipt and rendered on-chain winner and replay hash. It displays the realm record URL if a previous transaction confirmed after a restart but its transaction hash cannot be recovered. See [Onyx setup](https://docs.gno.land/builders/getting-started/) for deployment paths and fees.
+
+Render's existing service may have manually configured commands. It must install the package dependency during build (`npm install --omit=dev --ignore-scripts`) before starting `node challenge-server.cjs`.

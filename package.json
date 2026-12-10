@@ -1,0 +1,13 @@
+{
+  "name": "shaft-race",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shaft Race server and Onyx result publisher",
+  "scripts": {
+    "start": "node challenge-server.cjs",
+    "test": "node --test friend-results-store.test.cjs onyx-publisher.test.cjs setup-page.test.cjs"
+  },
+  "dependencies": {
+    "@gnolang/gno-js-client": "4.1.0"
+  }
+}
