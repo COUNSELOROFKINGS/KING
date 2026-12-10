@@ -1,9 +1,14 @@
 'use strict';
 
+const {randomUUID} = require('node:crypto');
 const {hashReplay} = require('./friend-replay.cjs');
+const publisher = require('./onyx-publisher.cjs');
 
 const enabled = () => Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
 const key = id => 'shaft:v1:result:' + id;
+const stateKey = id => 'shaft:v1:publication:' + id;
+const queueKey = 'shaft:v1:publication:queue';
+const lockKey = id => 'shaft:v1:publication:lock:' + id;
 
 async function command(...args) {
   const response = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
@@ -38,15 +43,16 @@ function completedRace(room) {
 }
 
 async function saveCompleted(room) {
-  if (room.recorded) return;
-  if (!enabled()) return;
+  if (room.recorded || !enabled()) return;
   const value = JSON.stringify(completedRace(room));
-  // First writer wins. A retry reads and compares the immutable record.
-  const stored = await command('SET', key(room.id), value, 'NX');
-  if (stored !== 'OK') {
-    const existing = await command('GET', key(room.id));
-    if (existing !== value) throw Error('Conflicting result for this race');
-  }
+  // Store the result and enqueue it atomically, preserving the first immutable result.
+  const saved = await command('EVAL', `
+local old=redis.call('get',KEYS[1])
+if old and old~=ARGV[1] then return 0 end
+if not old then redis.call('set',KEYS[1],ARGV[1]) end
+if redis.call('exists',KEYS[3])==0 then redis.call('zadd',KEYS[2],ARGV[2],ARGV[3]) end
+return 1`, 3, key(room.id), queueKey, stateKey(room.id), value, Date.now(), room.id);
+  if (saved !== 1) throw Error('Conflicting result for this race');
   room.recorded = true;
 }
 
@@ -56,4 +62,40 @@ async function getCompleted(id) {
   return value ? JSON.parse(value) : null;
 }
 
-module.exports = {completedRace, saveCompleted, getCompleted};
+async function getPublication(id) {
+  if (!publisher.configured()) return {state: 'unavailable'};
+  const value = await command('GET', stateKey(id));
+  return value ? JSON.parse(value) : {state: 'queued'};
+}
+
+async function processPending() {
+  if (!enabled() || !publisher.configured()) return;
+  const ids = await command('ZRANGEBYSCORE', queueKey, '-inf', Date.now(), 'LIMIT', 0, 1);
+  const id = ids && ids[0];
+  if (!id) return;
+  const token = randomUUID();
+  const claimed = await command('SET', lockKey(id), token, 'NX', 'EX', 120);
+  if (claimed !== 'OK') return;
+  try {
+    const record = await getCompleted(id);
+    if (!record) throw Error('Queued race is missing');
+    const prior = await command('GET', stateKey(id));
+    const priorState = prior && JSON.parse(prior);
+    if (priorState?.state === 'confirmed') {
+      await command('ZREM', queueKey, id);
+      return;
+    }
+    const receipt = await publisher.publish(record, async hash => {
+      await command('SET', stateKey(id), JSON.stringify({state: 'submitted', txHash: hash}));
+    });
+    await command('SET', stateKey(id), JSON.stringify(receipt));
+    await command('ZREM', queueKey, id);
+  } catch {
+    // The next attempt checks the realm before sending, including when the previous call timed out.
+    await command('ZADD', queueKey, Date.now() + 30000, id);
+  } finally {
+    await command('EVAL', "if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) end return 0", 1, lockKey(id), token);
+  }
+}
+
+module.exports = {completedRace, saveCompleted, getCompleted, getPublication, processPending};
