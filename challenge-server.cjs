@@ -85,6 +85,19 @@ const server = http.createServer(async (req,res) => {
     res.writeHead(200, {'Content-Type':'image/png', 'Content-Length':shareCard.length, 'Cache-Control':'public, max-age=86400'});
     return res.end(req.method === 'HEAD' ? undefined : shareCard);
   }
+  if(req.method==='GET' && url.pathname==='/setup-onyx') {
+    const safe=value=>JSON.stringify(value).replace(/</g,'\\u003c');
+    const realm=fs.readFileSync(path.join(__dirname,'friendresults','friendresults.gno'),'utf8');
+    const moduleFile=fs.readFileSync(path.join(__dirname,'friendresults','gnomod.toml'),'utf8');
+    const realmPath=moduleFile.match(/^module = "([^"]+)"/m)?.[1];
+    if(!realmPath)return reply(res,503,{error:'Realm setup is unavailable.'});
+    const page=fs.readFileSync(path.join(__dirname,'Setup-Onyx.html'),'utf8')
+      .replace('__REALM_PATH__',safe(realmPath))
+      .replace('__GNO_SOURCE__',safe(realm))
+      .replace('__GNO_MODULE__',safe(moduleFile));
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    return res.end(page);
+  }
   if(req.method==='GET' && url.pathname==='/api/leaderboard') return reply(res,200,scores.map(({rider,horse,ms})=>({rider,horse,ms})));
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
