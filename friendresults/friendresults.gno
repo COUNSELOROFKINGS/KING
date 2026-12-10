@@ -44,7 +44,11 @@ func validHash(hash string) bool {
 // Publish records the game operator's result and the SHA-256 hash of its replay.
 // The publisher is trusted to report the race accurately.
 func Publish(cur realm, id, winner, replayHash string) {
-    if cur.Previous().Address() != publisher { panic("publisher only") }
+    record(cur.Previous().Address(), id, winner, replayHash)
+}
+
+func record(caller address, id, winner, replayHash string) {
+    if caller != publisher { panic("publisher only") }
     if !validID(id) || !validHash(replayHash) { panic("invalid race or replay hash") }
     if winner != "Brown" && winner != "White" && winner != "Tie" { panic("invalid winner") }
     if _, exists := results[id]; exists { panic("race already published") }
