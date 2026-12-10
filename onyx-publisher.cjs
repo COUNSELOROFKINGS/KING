@@ -35,7 +35,7 @@ function links(record, txHash) {
   };
 }
 
-async function publish(record, onAccepted = async () => {}) {
+async function publish(record, onAccepted = async () => {}, previousSubmission = null) {
   if (!configured()) throw Error('Onyx publisher is not configured');
   if (!/^[0-9a-f-]{36}$/.test(record.race) || !/^[0-9a-f]{64}$/.test(record.sha256) ||
       !['Brown', 'White', 'Tie'].includes(record.winner)) throw Error('Invalid saved race');
@@ -47,7 +47,10 @@ async function publish(record, onAccepted = async () => {}) {
   if (address !== process.env.SHAFT_PUBLISHER_ADDRESS) throw Error('Publisher account does not match its configured address');
   const path = realmPath();
   const current = await provider.getRenderOutput(path, record.race);
-  if (parseRecord(current, record)) return links(record, null);
+  if (parseRecord(current, record)) return links(record, previousSubmission?.txHash || null);
+  if (previousSubmission?.txHash && Date.now() - previousSubmission.submittedAt < 300000) {
+    throw Error('Previous Onyx transaction is still pending');
+  }
   const receipt = await wallet.callMethod(
     path, 'Publish', [record.race, record.winner, record.sha256],
     TransactionEndpoint.BROADCAST_TX_SYNC,
