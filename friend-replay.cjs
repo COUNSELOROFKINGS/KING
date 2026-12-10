@@ -7,7 +7,7 @@ function encodeReplay(raceId, moves) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(raceId)) {
     throw new Error('Invalid race ID');
   }
-  if (!Array.isArray(moves) || moves.length > 4) throw new Error('Invalid move list');
+  if (!Array.isArray(moves) || moves.length > 6) throw new Error('Invalid move list');
   let previous = 0;
   const canonicalMoves = moves.map(move => {
     if (!Number.isInteger(move.ms) || move.ms < previous || move.ms > 60000 ||
