@@ -4,10 +4,11 @@ const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const {completedRace, saveCompleted, getCompleted, getPublication, processPending} = require('./friend-results-store.cjs');
 const shareCard = Buffer.from(fs.readFileSync(path.join(__dirname, 'share-card.png.b64'), 'utf8'), 'base64');
+const leaderboard = require('./leaderboard-store.cjs');
 const rooms = new Map();
 const boardFile = process.env.SHAFT_BOARD_FILE || path.join(__dirname,'shaft-scores.json');
 let scores = fs.existsSync(boardFile) ? JSON.parse(fs.readFileSync(boardFile,'utf8')) : [];
-function scoreRace(room) {
+async function scoreRace(room) {
   if (!room.result || room.scored) return;
   const replay = replayMatch(room.moves);
   if(replay.result!==room.result || sides.some(side=>{
@@ -18,10 +19,14 @@ function scoreRace(room) {
     rider:room.names[side] || (side+' rider'), horse:side,
     ms:Math.round(room.horses[side].finish-room.start), race:room.id
   }));
-  const next = scores.concat(entries).sort((a,b)=>a.ms-b.ms).slice(0,10);
-  fs.writeFileSync(boardFile+'.tmp', JSON.stringify(next));
-  fs.renameSync(boardFile+'.tmp',boardFile);
-  scores=next;
+  if(leaderboard.enabled()){
+    await leaderboard.record(room.id,entries);
+  }else{
+    const next=scores.concat(entries).sort((a,b)=>a.ms-b.ms).slice(0,10);
+    fs.writeFileSync(boardFile+'.tmp', JSON.stringify(next));
+    fs.renameSync(boardFile+'.tmp',boardFile);
+    scores=next;
+  }
   room.scored=true;
 }
 const sides = ['Brown','White'];
@@ -107,7 +112,12 @@ const server = http.createServer(async (req,res) => {
       return reply(res,200,{ready:true,address:await wallet.getAddress()});
     } catch {return reply(res,503,{ready:false,error:'Game signer could not be loaded.'});}
   }
-  if(req.method==='GET' && url.pathname==='/api/leaderboard') return reply(res,200,scores.map(({rider,horse,ms})=>({rider,horse,ms})));
+  if(req.method==='GET' && url.pathname==='/api/leaderboard') {
+    try {
+      const board=leaderboard.enabled()?await leaderboard.top():scores;
+      return reply(res,200,board.map(({rider,horse,ms})=>({rider,horse,ms})));
+    }catch{return reply(res,503,{error:'Leaderboard is temporarily unavailable.'});}
+  }
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
     return fs.createReadStream(path.join(__dirname,'Shaft-Race.html')).pipe(res);
@@ -142,7 +152,7 @@ const server = http.createServer(async (req,res) => {
   if(!side) return reply(res,403,{error:'Join the room first.'});
   advance(room,time);
   try {
-    scoreRace(room);
+    await scoreRace(room);
     if(room.result) await saveCompleted(room);
   } catch {return reply(res,503,{error:'Saving the finish. Please try again.'});}
   if(action==='ready' && req.method==='POST'){
