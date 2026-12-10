@@ -37,13 +37,13 @@ Player usernames are currently tied to a browser session. Account recovery and w
 
 ## Onyx friend-result publisher
 
-This branch does not send any transaction until a separate testnet account deploys `friendresults` under its own `g1` namespace and Render has the following environment variables:
+This branch does not send any transaction until the owner deploys `friendresults` under their existing Onyx `g1` namespace, authorizes a separate game publisher using `SetPublisher`, and Render has the following environment variables:
 
 - `SHAFT_ONCHAIN_ENABLED=1`
-- `SHAFT_FRIEND_REALM=gno.land/r/<publisher-g1-address>/friendresults`
-- `SHAFT_PUBLISHER_ADDRESS=<same publisher-g1-address>`
+- `SHAFT_FRIEND_REALM=gno.land/r/<owner-g1-address>/friendresults`
+- `SHAFT_PUBLISHER_ADDRESS=<authorized game-publisher-g1-address>`
 - `SHAFT_PUBLISHER_KEY_HEX=<the dedicated testnet account's 32-byte private key in hex>`
 
-Add the private key only in Render's service environment settings. Keep it out of GitHub, chat, logs and the browser app. Never use an account holding real assets. The account needs Onyx test `ugnot` for deployment, gas and storage deposits. The server signs with this account, checks an existing realm record before retrying, then confirms the transaction receipt and rendered on-chain winner and replay hash. It displays the realm record URL if a previous transaction confirmed after a restart but its transaction hash cannot be recovered. See [Onyx setup](https://docs.gno.land/builders/getting-started/) for deployment paths and fees.
+Add the private key only in Render's service environment settings. Keep it out of GitHub, chat, logs and the browser app. Never use an account holding real assets. The owner needs test `ugnot` to deploy and authorize the publisher. The game publisher needs test `ugnot` for each result's gas and storage deposit. The server signs with this account, checks an existing realm record before retrying, then confirms the transaction receipt and rendered on-chain winner and replay hash. It displays the realm record URL if a previous transaction confirmed after a restart but its transaction hash cannot be recovered. See [Onyx setup](https://docs.gno.land/builders/getting-started/) for deployment paths and fees.
 
 Render's existing service may have manually configured commands. It must install the package dependency during build (`npm install --omit=dev --ignore-scripts`) before starting `node challenge-server.cjs`.
