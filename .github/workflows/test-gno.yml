@@ -9,6 +9,8 @@ on:
       - "friend-replay.cjs"
       - "friend-results-store.cjs"
       - "friend-results-store.test.cjs"
+      - "leaderboard-store.cjs"
+      - "leaderboard-store.test.cjs"
       - "onyx-publisher.cjs"
       - "onyx-publisher.test.cjs"
       - "setup-page.test.cjs"
