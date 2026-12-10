@@ -1,0 +1,60 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {completedRace, saveCompleted, getCompleted} = require('./friend-results-store.cjs');
+
+const id = '123e4567-e89b-42d3-a456-426614174000';
+function room() {
+  return {
+    id, result: 'Brown', scored: true, start: 100, recorded: false,
+    names: {Brown: 'alice', White: 'bob'},
+    horses: {Brown: {finish: 1100}, White: {finish: 1200}},
+    moves: [{ms: 400, side: 'Brown', action: 'burst'}]
+  };
+}
+
+test('completed result uses the canonical replay hash', () => {
+  const value = completedRace(room());
+  assert.equal(value.race, id);
+  assert.equal(value.finishMillis.Brown, 1000);
+  assert.match(value.sha256, /^[0-9a-f]{64}$/);
+  assert.throws(() => completedRace({...room(), scored: false}), /verified/);
+});
+
+test('first write wins, retry is idempotent, conflicting result is rejected', async () => {
+  const priorURL = process.env.UPSTASH_REDIS_REST_URL;
+  const priorToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const priorFetch = global.fetch;
+  process.env.UPSTASH_REDIS_REST_URL = 'https://example.invalid';
+  process.env.UPSTASH_REDIS_REST_TOKEN = 'test';
+  let stored = null;
+  global.fetch = async (_url, options) => {
+    const [cmd, , value] = JSON.parse(options.body);
+    if (cmd === 'SET') {
+      if (stored !== null) return {ok: true, json: async () => ({result: null})};
+      stored = value;
+      return {ok: true, json: async () => ({result: 'OK'})};
+    }
+    if (cmd === 'GET') return {ok: true, json: async () => ({result: stored})};
+    throw Error('Unexpected command');
+  };
+  try {
+    const first = room();
+    await saveCompleted(first);
+    assert.equal(first.recorded, true);
+    assert.deepEqual(await getCompleted(id), completedRace(first));
+    const retried = room();
+    await saveCompleted(retried);
+    assert.equal(retried.recorded, true);
+    const changed = room();
+    changed.result = 'White';
+    await assert.rejects(saveCompleted(changed), /Conflicting result/);
+    assert.equal(changed.recorded, false);
+  } finally {
+    global.fetch = priorFetch;
+    if (priorURL === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
+    else process.env.UPSTASH_REDIS_REST_URL = priorURL;
+    if (priorToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    else process.env.UPSTASH_REDIS_REST_TOKEN = priorToken;
+  }
+});
