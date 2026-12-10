@@ -21,9 +21,9 @@ test('leaderboard uses an atomic race guard and reads ordered scores',async()=>{
     assert.equal(await store.record(race,[{rider:'alice',horse:'Brown',ms:15000,race}]),true);
     assert.equal(calls[0][0],'EVAL');
     assert.match(calls[0][1],/exists.*KEYS\[2\]/);
-    assert.equal(calls[0][3],2);
-    assert.equal(calls[0][4],'shaft:v1:leaderboard:top');
-    assert.equal(calls[0][5],'shaft:v1:leaderboard:race:'+race);
+    assert.equal(calls[0][2],2);
+    assert.equal(calls[0][3],'shaft:v1:leaderboard:top');
+    assert.equal(calls[0][4],'shaft:v1:leaderboard:race:'+race);
     assert.deepEqual(await store.top(),[{rider:'alice',horse:'Brown',ms:15000,race}]);
     assert.deepEqual(calls[1],['ZRANGE','shaft:v1:leaderboard:top',0,9]);
     await assert.rejects(store.record(race,[{rider:'alice',horse:'Brown',ms:-1,race}]));
