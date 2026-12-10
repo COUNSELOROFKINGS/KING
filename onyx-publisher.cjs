@@ -47,7 +47,16 @@ async function publish(record, onAccepted = async () => {}, previousSubmission =
   if (address !== process.env.SHAFT_PUBLISHER_ADDRESS) throw Error('Publisher account does not match its configured address');
   const path = realmPath();
   const current = await provider.getRenderOutput(path, record.race);
-  if (parseRecord(current, record)) return links(record, previousSubmission?.txHash || null);
+  if (parseRecord(current, record)) {
+    let confirmedHash = null;
+    if (previousSubmission?.txHash) {
+      try {
+        const tx = await provider.getTransaction(previousSubmission.txHash);
+        if (Number(tx.height) > 0 && !tx.tx_result.ResponseBase.Error) confirmedHash = tx.hash;
+      } catch { /* The realm URL still proves the record. */ }
+    }
+    return links(record, confirmedHash);
+  }
   if (previousSubmission?.txHash && Date.now() - previousSubmission.submittedAt < 300000) {
     throw Error('Previous Onyx transaction is still pending');
   }
