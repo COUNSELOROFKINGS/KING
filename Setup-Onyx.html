@@ -20,9 +20,23 @@ a{color:#ffd48e}
 <div class="card">
 <p>This deploys the <strong>friendresults</strong> realm on the <strong>Onyx testnet</strong> under your existing wallet address. Adena will show the transaction and fees before you approve.</p>
 <p>Realm path<br><code id="path"></code></p>
-<p><a href="https://github.com/COUNSELOROFKINGS/KING/tree/friend-race-onchain/friendresults" target="_blank" rel="noopener">Review the contract source on GitHub</a></p>
+<p><a href="https://github.com/COUNSELOROFKINGS/KING/tree/main/friendresults" target="_blank" rel="noopener">Review the contract source on GitHub</a></p>
 <button id="deploy">Review deployment in Adena</button>
 <p id="status" role="status"></p>
+</div>
+<div class="card" style="margin-top:20px">
+<h2>Authorize the game's testnet signer</h2>
+<p>Your existing wallet owns the realm. The game server uses a separate, limited testnet account to publish finished races. Never paste your existing Adena recovery phrase or private key into Render or this page.</p>
+<p><strong>1.</strong> After the realm is live, generate a fresh signer key. Copy it directly into your Render web service as <code>SHAFT_PUBLISHER_KEY_HEX</code>. Set <code>SHAFT_FRIEND_REALM</code> to <code id="realmSetting"></code>. Keep <code>SHAFT_ONCHAIN_ENABLED</code> unset until authorization finishes.</p>
+<button id="generate" type="button">Generate dedicated signer key</button>
+<p id="secretBox" hidden>Dedicated testnet private key (shown only here; never send it in chat):<br><code id="secret"></code><br>After saving it in Render, close or refresh this page to clear this display. If you lose it before saving, generate a new one.</p>
+<p><strong>2.</strong> Once Render redeploys with the key, load its public address below. Fund that new address with testnet <code>ugnot</code> for result transaction fees.</p>
+<button id="loadPublisher" type="button">Load game signer address</button>
+<p id="publisherStatus" role="status"></p>
+<p id="publisherBox" hidden>Game signer public address:<br><code id="publisher"></code></p>
+<p><strong>3.</strong> With your existing owner wallet selected on Onyx, review <code>SetPublisher</code> in Adena. This lets the game signer publish records to this realm. After it confirms, set <code>SHAFT_PUBLISHER_ADDRESS</code> to the address above and <code>SHAFT_ONCHAIN_ENABLED=1</code> in Render.</p>
+<button id="authorize" type="button" disabled>Review signer authorization in Adena</button>
+<p id="authorizationStatus" role="status"></p>
 </div></main>
 <script>
 const path=__REALM_PATH__;
@@ -66,5 +80,54 @@ button.onclick=async()=>{
       status.append(link);
     }
   }catch(error){status.textContent=error?.message||'Could not submit. Check Adena activity before retrying.';button.disabled=false;}
+};
+document.getElementById('realmSetting').textContent=path;
+document.getElementById('generate').onclick=()=>{
+  const bytes=crypto.getRandomValues(new Uint8Array(32));
+  document.getElementById('secret').textContent=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('secretBox').hidden=false;
+};
+let publisherAddress='';
+document.getElementById('loadPublisher').onclick=async()=>{
+  const output=document.getElementById('publisherStatus');
+  try{
+    const response=await fetch('/api/onchain-publisher',{cache:'no-store'});
+    const data=await response.json();
+    if(!data.ready||!/^g1[0-9a-z]{38}$/.test(data.address||''))throw Error(data.error||'Add SHAFT_PUBLISHER_KEY_HEX in Render and wait for redeploy first.');
+    publisherAddress=data.address;
+    document.getElementById('publisher').textContent=publisherAddress;
+    document.getElementById('publisherBox').hidden=false;
+    document.getElementById('authorize').disabled=false;
+    output.textContent='This is the public address derived from the Render signer key.';
+  }catch(error){output.textContent=error.message||'Could not load game signer.';}
+};
+document.getElementById('authorize').onclick=async()=>{
+  const output=document.getElementById('authorizationStatus');
+  const button=document.getElementById('authorize');
+  button.disabled=true;
+  try{
+    if(!publisherAddress)throw Error('Load the game signer address first.');
+    const wallet=window.adena;
+    if(!wallet)throw Error('Open this page in Brave with Adena enabled.');
+    let account=await wallet.GetAccount();
+    if(account?.status!=='success'){
+      const connection=await wallet.AddEstablish('Shaft Race');
+      if(connection?.status!=='success'&&connection?.type!=='ALREADY_CONNECTED')throw Error('Wallet connection was not approved.');
+      account=await wallet.GetAccount();
+    }
+    if(account?.status!=='success'||account.data?.chainId!=='onyx-1')throw Error('Select Onyx in Adena and reconnect.');
+    if(path!==('gno.land/r/'+account.data.address+'/friendresults'))throw Error('Select the original owner wallet in Adena.');
+    output.textContent='Review the signer address, function and testnet fee in Adena.';
+    const response=await wallet.DoContract({
+      messages:[{type:'/vm.m_call',value:{
+        caller:account.data.address,send:'',pkg_path:path,func:'SetPublisher',args:[publisherAddress]
+      }}],
+      networkInfo:{chainId:'onyx-1',rpcUrl:'https://rpc.onyx.testnets.gno.land'},
+      memo:'Shaft Race authorize game publisher'
+    });
+    if(response?.status!=='success')throw Error(response?.message||'Authorization was not submitted.');
+    output.textContent='Authorization submitted. Confirm it on Onyx before enabling the publisher in Render.';
+  }catch(error){output.textContent=error?.message||'Could not submit. Check Adena activity before retrying.';}
+  finally{button.disabled=false;}
 };
 </script></body></html>
