@@ -39,3 +39,21 @@ func TestPublisherCrossing(cur realm, t *testing.T) {
     Publish(cross(cur), id, "White", hash)
     if results[id].winner != "White" { t.Fatal("published record missing") }
 }
+
+func attemptSetPublisher(caller, next address) (failed bool) {
+    defer func() { if recover() != nil { failed = true } }()
+    setPublisher(caller, next)
+    return false
+}
+
+func TestPublisherRotation(cur realm, t *testing.T) {
+    alice := address("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")
+    bob := address("g1ecely4gjy0yl6s9kt409ll330q9hk2lj9ls3ec")
+    owner = alice
+    publisher = alice
+    if !attemptSetPublisher(bob, bob) { t.Fatal("non-owner changed publisher") }
+    if !attemptSetPublisher(alice, address("")) { t.Fatal("empty publisher accepted") }
+    testing.SetRealm(testing.NewUserRealm(alice))
+    SetPublisher(cross(cur), bob)
+    if publisher != bob { t.Fatal("owner could not rotate publisher") }
+}
