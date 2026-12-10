@@ -9,6 +9,11 @@ on:
       - "friend-replay.cjs"
       - "friend-results-store.cjs"
       - "friend-results-store.test.cjs"
+      - "onyx-publisher.cjs"
+      - "onyx-publisher.test.cjs"
+      - "Shaft-Race.html"
+      - "package.json"
+      - "render.yaml"
       - "challenge-server.cjs"
       - ".github/workflows/test-gno.yml"
 permissions:
@@ -21,7 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check challenge-server.cjs && node --test friend-results-store.test.cjs
+      - run: npm install --omit=dev --ignore-scripts
+      - run: node --check challenge-server.cjs && npm test
   race-tests:
     runs-on: ubuntu-latest
     steps:
