@@ -26,13 +26,13 @@ node challenge-server.cjs
 
 Open http://localhost:18464. Invite-link races and practice work locally. Username challenges require a Redis REST database configured using `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Keep the token private.
 
-Player usernames are currently tied to a browser session. Account recovery and wallet-linked usernames are still to be implemented. Active race rooms are held in server memory and can close when the service restarts. Leaderboard scores are stored in a local file and may be lost when the hosting service redeploys. Finished friend-race records use Redis when configured.
+Player usernames are currently tied to a browser session. Account recovery and wallet-linked usernames are still to be implemented. Active race rooms are held in server memory and can close when the service restarts. With Redis configured, leaderboard scores and finished friend-race records persist across Render restarts. Local development without Redis keeps a file-based leaderboard.
 
 ## Next milestones
 
 - Test a complete username challenge and race on desktop and iPhone.
 - Connect and verify friend-race results on Onyx.
-- Store leaderboard results durably and link them to verifiable race records.
+- Link durable leaderboard entries to verified on-chain race records.
 - Design and test optional test-token stakes, cancellations, ties and payouts.
 
 ## Onyx friend-result publisher
