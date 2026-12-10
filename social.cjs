@@ -9,7 +9,7 @@ async function redis(...args){
   const res=await fetch(process.env.UPSTASH_REDIS_REST_URL,{method:'POST',headers:{Authorization:'Bearer '+process.env.UPSTASH_REDIS_REST_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(5000)});
   if(!res.ok)throw Error('storage');const data=await res.json();if(data.error)throw Error('storage');return data.result;
 }
-module.exports=async function social(req,res,url,reply,rooms,makeRoom){
+module.exports=async function social(req,res,url,reply,rooms,makeRoom,saveRoom){
   try{
     if(!enabled())return reply(res,200,{enabled:false});
     const cookie=(req.headers.cookie||'').match(/(?:^|; )shaft_player=([a-f0-9-]{36})/);
@@ -47,7 +47,7 @@ redis.call('set',KEYS[3],ARGV[4],'EX',86400);for i=1,2 do redis.call('zadd',KEYS
       if(action==='accept'&&rooms.size>=500)return reply(res,503,{error:'All rooms are busy.'});
       i.status=action==='accept'?'accepted':'declined';
       const ok=await redis('EVAL',"if redis.call('get',KEYS[1])~=ARGV[1] then return 0 end redis.call('set',KEYS[1],ARGV[2],'KEEPTTL');redis.call('del',KEYS[2]);return 1",2,key('invite:'+id),key('pair:'+i.from+':'+i.to),raw,JSON.stringify(i));
-      if(ok&&i.status==='accepted'){const room=makeRoom(id);room.keys.White=randomUUID();room.names={Brown:i.from,White:i.to};room.named=true;}
+      if(ok&&i.status==='accepted'){const room=makeRoom(id);room.keys.White=randomUUID();room.names={Brown:i.from,White:i.to};room.named=true;await saveRoom(room);}
       return reply(res,200,{updated:!!ok});
     }
     if(action==='seat'&&req.method==='GET'&&i.status==='accepted'&&rooms.has(id)){
